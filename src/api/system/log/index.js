@@ -13,27 +13,6 @@ const LogAPI = {
       params: queryParams,
     });
   },
-
-  /**
-   * 获取访问趋势统计
-   */
-  getVisitTrend(queryParams) {
-    return request({
-      url: `${LOG_BASE_URL}/analytics/trend`,
-      method: "get",
-      params: queryParams,
-    });
-  },
-
-  /**
-   * 获取访问概览统计
-   */
-  getVisitOverview() {
-    return request({
-      url: `${LOG_BASE_URL}/analytics/overview`,
-      method: "get",
-    });
-  },
 };
 
 export default LogAPI;
