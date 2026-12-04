@@ -40,7 +40,7 @@ const isLogoCollapsed = computed(() => width.value < 768);
 </script>
 
 <style lang="scss" scoped>
-@use "@/styles/mixins" as *;
+@use "@/styles/variables" as *;
 
 .layout-header {
   position: sticky;
@@ -68,7 +68,7 @@ const isLogoCollapsed = computed(() => width.value < 768);
     align-items: center;
     height: 100%;
 
-    :deep(.layout-logo) {
+    .layout-logo {
       height: $navbar-height;
     }
   }
@@ -181,7 +181,7 @@ const isLogoCollapsed = computed(() => width.value < 768);
 }
 
 .layout-main {
-  @include app-main-height;
+  height: calc(100vh - $navbar-height);
   overflow-y: auto;
 }
 </style>

@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
     <!-- 表格 -->
-    <VxeGrid ref="xGridDom" v-bind="xGridOpt" v-on="xGridEvents">
+    <VxeGrid ref="xGridDom" v-bind="xGridOpt">
       <!-- 搜索 -->
       <template #search-createTime="{ data, field }">
         <el-date-picker
@@ -262,8 +262,7 @@ const xGridOpt = reactive({
       text-align: center;
     }`,
     // 在打印之前触发，可以通过返回自定义打印的内容
-    beforePrintMethod: ({ content, options }) => {
-      console.debug({ options });
+    beforePrintMethod: ({ content }) => {
       return `<h1 class="my-title">用户列表</h1>${content}`;
     },
   },
@@ -333,11 +332,6 @@ const xGridOpt = reactive({
           closeLabel: "禁用",
           openValue: true,
           closeValue: false,
-        },
-        events: {
-          change: ({ row, column }, { value }) => {
-            crudStore.onModify(row.id, column.field, value);
-          },
         },
       },
     },
@@ -455,8 +449,7 @@ const xGridOpt = reactive({
     },
     ajax: {
       // 接收 Promise
-      query: ({ page: { currentPage, pageSize }, form, filters, sort, sorts }) => {
-        console.debug({ currentPage, pageSize, form, filters, sort, sorts });
+      query: ({ page: { currentPage, pageSize } }) => {
         xGridOpt.loading = true;
         return new Promise((resolve) => {
           // 接口需要的参数
@@ -574,11 +567,6 @@ const xGridOpt = reactive({
     },
   },
 });
-const xGridEvents = {
-  toggleRowExpand: ({ row, expanded }) => {
-    console.debug("Toggle Row Expand", { row, expanded });
-  },
-};
 // #endregion
 
 // #region vxe-form
@@ -668,20 +656,14 @@ const xModalOpt = reactive({
   // 在窗口关闭时销毁内容
   destroyOnClose: false,
   // 在窗口隐藏之前执行，可以返回 Error 阻止关闭，支持异步
-  beforeHideMethod: ({ type }) => {
-    console.debug("beforeHideMethod", type);
-    xFormDom.value?.clearValidate();
+  beforeHideMethod: () => {
+    void xFormDom.value?.clearValidate();
     return Promise.resolve();
   },
 });
 const xModalEvent = {
-  // 显示时触发
-  show: () => {
-    console.debug("🚀 ~ show");
-  },
   // 隐藏时触发
-  hide: ({ type }) => {
-    console.debug("🚀 ~ hide", type);
+  hide: () => {
     const $form = xFormDom.value;
     if ($form) {
       $form.reset();
@@ -800,9 +782,6 @@ const crudStore = {
         callback();
       }
     });
-  },
-  onModify: (id, field, value) => {
-    console.debug("🚀 ~ onModify", { id, field, value });
   },
   /**
    * 更多自定义方法

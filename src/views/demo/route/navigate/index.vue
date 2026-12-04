@@ -27,7 +27,7 @@
       />
     </el-card>
 
-    <el-dialog v-model="memberDialogVisible" :title="memberDialogTitle" width="420px">
+    <el-dialog v-model="memberDialogVisible" :title="memberDialogTitle" width="480px">
       <p>这里是弹窗内容，地址栏没有变化，刷新页面后弹窗消失，也没法把这条记录分享给别人。</p>
     </el-dialog>
   </div>

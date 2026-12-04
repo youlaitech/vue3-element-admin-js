@@ -52,6 +52,7 @@
   </div>
 </template>
 <script setup>
+import { Close, Document } from "@element-plus/icons-vue";
 import FileAPI from "@/api/file";
 import { useUploadQueue } from "./useUploadQueue";
 

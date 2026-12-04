@@ -6,7 +6,7 @@
         ref="menuFormRef"
         :model="menuForm"
         :rules="rules"
-        label-width="92px"
+        label-width="100px"
         class="entry-section__form"
       >
         <el-form-item label="菜单名称" prop="menuName">
@@ -20,10 +20,10 @@
 
         <el-form-item prop="parentId">
           <template #label>
-            <div class="flex-y-center">
+            <div class="form-label">
               上级菜单
               <el-tooltip content="表单入口挂载的目录位置，仅目录类型可选" placement="bottom">
-                <el-icon class="ml-1 cursor-pointer">
+                <el-icon class="form-label__hint">
                   <QuestionFilled />
                 </el-icon>
               </el-tooltip>
@@ -36,16 +36,16 @@
             filterable
             check-strictly
             :render-after-expand="false"
-            class="!w-full"
+            class="form-field"
           />
         </el-form-item>
 
         <el-form-item prop="roleIds">
           <template #label>
-            <div class="flex-y-center">
+            <div class="form-label">
               可见角色
               <el-tooltip content="授权后无需再去角色管理分配菜单" placement="bottom">
-                <el-icon class="ml-1 cursor-pointer">
+                <el-icon class="form-label__hint">
                   <QuestionFilled />
                 </el-icon>
               </el-tooltip>
@@ -59,7 +59,7 @@
             clearable
             filterable
             placeholder="不选时仅超级管理员可见"
-            class="!w-full"
+            class="form-field"
           >
             <el-option
               v-for="role in roleOptions"
@@ -82,16 +82,16 @@
 
     <!-- 对外分享分区 -->
     <EntrySection v-if="showShare" kind="share" title="对外分享" sub="匿名链接/二维码进入">
-      <el-form label-width="92px" class="entry-section__form">
+      <el-form label-width="100px" class="entry-section__form">
         <el-form-item>
           <template #label>
-            <div class="flex-y-center">
+            <div class="form-label">
               公开访问
               <el-tooltip
                 content="开启后可通过链接匿名填写；关闭后已发出去的链接立即失效"
                 placement="bottom"
               >
-                <el-icon class="ml-1 cursor-pointer">
+                <el-icon class="form-label__hint">
                   <QuestionFilled />
                 </el-icon>
               </el-tooltip>
@@ -102,13 +102,13 @@
 
         <el-form-item v-if="shareEnabled">
           <template #label>
-            <div class="flex-y-center">
+            <div class="form-label">
               分享链接
               <el-tooltip
                 content="公开链接无需登录即可提交，请勿在表单中收集敏感信息（如密码）"
                 placement="bottom"
               >
-                <el-icon class="ml-1 cursor-pointer">
+                <el-icon class="form-label__hint">
                   <QuestionFilled />
                 </el-icon>
               </el-tooltip>
@@ -208,6 +208,20 @@ defineExpose({ validate });
 </script>
 
 <style lang="scss" scoped>
+.form-label {
+  display: flex;
+  align-items: center;
+}
+
+.form-label__hint {
+  margin-left: 4px;
+  cursor: pointer;
+}
+
+.form-field {
+  width: 100%;
+}
+
 .entry-config {
   display: flex;
   flex-direction: column;
@@ -224,7 +238,6 @@ defineExpose({ validate });
   }
 }
 
-/* 角色多选下拉 header：全选 + 计数 */
 .role-select__header {
   display: flex;
   align-items: center;

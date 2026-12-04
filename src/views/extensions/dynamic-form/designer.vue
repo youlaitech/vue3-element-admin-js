@@ -21,7 +21,7 @@
       <FcDesigner ref="designerRef" :config="designerConfig" height="100%" />
     </div>
 
-    <el-dialog v-model="aiDialogVisible" title="AI 生成表单" width="560px" append-to-body>
+    <el-dialog v-model="aiDialogVisible" title="AI 生成表单" width="600px" append-to-body>
       <el-input
         v-model="aiDescription"
         type="textarea"

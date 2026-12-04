@@ -155,7 +155,7 @@ async function removeIdentity() {
 onMounted(loadIdentity);
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .identity-binding {
   &__value {
     overflow-wrap: anywhere;

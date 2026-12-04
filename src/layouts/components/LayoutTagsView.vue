@@ -21,7 +21,10 @@
         >
           <template v-if="tag.icon">
             <el-icon v-if="isEpIcon(tag.icon)" :size="14">
-              <component :is="toEpIconName(tag.icon)" />
+              <component
+                :is="resolveEpIcon(toEpIconName(tag.icon))"
+                v-if="resolveEpIcon(toEpIconName(tag.icon))"
+              />
             </el-icon>
             <span v-else class="layout-tabs__item-icon" :class="`i-svg:${tag.icon}`" />
           </template>
@@ -132,12 +135,14 @@
 </template>
 
 <script setup>
+import { ArrowDown, Refresh } from "@element-plus/icons-vue";
 import { useRoute, useRouter } from "vue-router";
 import { resolve } from "path-browserify";
 import { TagsViewStyle } from "@/enums";
 import { translateRouteTitle } from "@/lang/utils";
 import { useAppStore, usePermissionStore, useSettingsStore, useTagsViewStore } from "@/stores";
 import { isExternal } from "@/utils";
+import { resolveEpIcon } from "@/utils/ep-icons";
 
 const router = useRouter();
 const route = useRoute();

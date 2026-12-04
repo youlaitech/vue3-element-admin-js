@@ -1,4 +1,4 @@
-import * as ElementPlusIconsVue from "@element-plus/icons-vue";
+import { getEpIconNames } from "@/utils/ep-icons";
 
 /**
  * 本地 SVG 图标名
@@ -15,7 +15,7 @@ export const svgIconNames = Object.keys(import.meta.glob("../assets/icons/*.svg"
  * @description
  * 存入菜单时需加 el-icon- 前缀
  */
-export const elementIconNames = Object.keys(ElementPlusIconsVue);
+
 /**
  * 按候选词匹配图标名
  *
@@ -44,7 +44,7 @@ function pickIcon(iconNames, keywords, loose) {
  * @param keywords 图标关键词，按贴切程度排列
  * @returns 命中的图标名，未命中返回空串
  */
-export function matchIcon(keywords) {
+export async function matchIcon(keywords) {
   const candidates = keywords
     .filter(Boolean)
     .map((keyword) =>
@@ -61,6 +61,7 @@ export function matchIcon(keywords) {
    * Element 图标名为大驼峰，比较前去掉关键词里的连字符
    */
   const elementKeys = candidates.map((keyword) => keyword.replace(/-/g, ""));
+  const elementIconNames = await getEpIconNames();
   const element = pickIcon(elementIconNames, elementKeys, false);
   if (element) return `el-icon-${element}`;
   const svgLoose = pickIcon(svgIconNames, candidates, true);

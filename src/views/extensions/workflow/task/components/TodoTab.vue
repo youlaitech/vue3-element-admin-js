@@ -129,7 +129,7 @@
           </el-tab-pane>
         </el-tabs>
 
-        <el-form label-width="80px">
+        <el-form label-width="100px">
           <el-form-item label="审批意见">
             <el-input v-model="comment" type="textarea" :rows="2" placeholder="请输入审批意见" />
           </el-form-item>
@@ -179,7 +179,7 @@
 <script setup>
 import { useFullscreen } from "@vueuse/core";
 import { ElMessage } from "element-plus";
-import { MagicStick, Refresh } from "@element-plus/icons-vue";
+import { FullScreen, MagicStick, Refresh } from "@element-plus/icons-vue";
 
 import WorkflowAPI from "@/api/workflow";
 import { usePageTable } from "@/composables";

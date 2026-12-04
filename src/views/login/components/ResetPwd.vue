@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h3 text-center m-0 mb-20px>{{ t("login.resetPassword") }}</h3>
+    <h3 class="auth-title">{{ t("login.resetPassword") }}</h3>
     <el-form ref="formRef" :model="model" :rules="rules" size="large">
       <!-- 用户名 -->
       <el-form-item prop="username">
@@ -11,19 +11,20 @@
         </el-input>
       </el-form-item>
       <el-form-item>
-        <el-button type="warning" class="w-full" @click="submit">
+        <el-button type="warning" class="auth-submit" @click="submit">
           {{ t("login.resetPassword") }}
         </el-button>
       </el-form-item>
     </el-form>
 
-    <div flex-center gap-10px>
+    <div class="auth-switch">
       <el-text size="default">{{ t("login.thinkOfPasswd") }}</el-text>
       <el-link type="primary" underline="never" @click="toLogin">{{ t("login.login") }}</el-link>
     </div>
   </div>
 </template>
 <script setup>
+import { User } from "@element-plus/icons-vue";
 import { useI18n } from "vue-i18n";
 
 const { t } = useI18n();
@@ -60,3 +61,21 @@ const submit = async () => {
   ElMessage.warning("开发中 ...");
 };
 </script>
+
+<style lang="scss" scoped>
+.auth-title {
+  margin: 0 0 20px;
+  text-align: center;
+}
+
+.auth-submit {
+  width: 100%;
+}
+
+.auth-switch {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+</style>

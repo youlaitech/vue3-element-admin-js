@@ -1,16 +1,16 @@
 <template>
   <!-- 头部区域 -->
-  <div class="dataScreen-header">
+  <div class="data-screen-header">
     <!-- 头部内容 -->
-    <div flex-center h-full overflow-hidden>
+    <div class="data-screen-header__main">
       <!-- 左侧内容 -->
-      <div class="leftHead"></div>
+      <div class="data-screen-header__left"></div>
       <!-- 中间标题 -->
       <div class="title">新能源汽车联网平台数据概览</div>
       <!-- 右侧内容 -->
-      <div class="rightHead">
+      <div class="data-screen-header__right">
         <!-- 实时时间 -->
-        <div class="dateTime">{{ dateTime }}</div>
+        <div class="data-screen-header__time">{{ dateTime }}</div>
       </div>
     </div>
     <!-- 装饰线 -->
@@ -51,3 +51,13 @@ const updateCurrentTime = () => (dateTime.value = formatClock(new Date()));
 // 使用定时器钩子更新时间
 useKeepTicking(updateCurrentTime, 1000);
 </script>
+
+<style lang="scss" scoped>
+.data-screen-header__main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  overflow: hidden;
+}
+</style>

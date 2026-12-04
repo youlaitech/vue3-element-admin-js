@@ -2,7 +2,7 @@
   <el-dialog
     v-model="visible"
     :title="isPublished ? '入口管理' : '发布表单'"
-    width="680px"
+    width="760px"
     @close="handleClose"
   >
     <el-steps :active="step" align-center finish-status="success">

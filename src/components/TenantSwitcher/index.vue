@@ -60,7 +60,7 @@ function onCommand(tenantId) {
 }
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .tenant-switcher {
   display: flex;
   align-items: center;

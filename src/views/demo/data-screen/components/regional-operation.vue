@@ -1,5 +1,5 @@
 <template>
-  <BaseChart ref="chart" flex-1 />
+  <BaseChart ref="chart" class="data-screen-chart" />
 </template>
 <script setup>
 import { useTemplateRef } from "vue";
@@ -110,4 +110,8 @@ const options = {
   },
 };
 </script>
-<style scoped lang="scss"></style>
+<style lang="scss" scoped>
+.data-screen-chart {
+  flex: 1;
+}
+</style>

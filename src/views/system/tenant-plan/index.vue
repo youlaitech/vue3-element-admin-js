@@ -13,7 +13,7 @@
           </el-form-item>
 
           <el-form-item label="状态" prop="status">
-            <el-select v-model="params.status" placeholder="全部" clearable style="width: 120px">
+            <el-select v-model="params.status" class="w-field-sm" placeholder="全部" clearable>
               <el-option label="启用" :value="CommonStatus.ENABLED" />
               <el-option label="停用" :value="CommonStatus.DISABLED" />
             </el-select>
@@ -118,7 +118,7 @@
     <el-dialog
       v-model="dialogState.visible"
       :title="dialogState.title"
-      width="520px"
+      width="480px"
       @close="closeDialog"
     >
       <el-form ref="planFormRef" :model="formData" :rules="rules" label-width="100px">
@@ -137,9 +137,9 @@
         <el-form-item label="排序" prop="sort">
           <el-input-number
             v-model="formData.sort"
+            class="w-field-sm"
             controls-position="right"
             :min="0"
-            style="width: 120px"
           />
         </el-form-item>
         <el-form-item label="备注" prop="remark">
@@ -157,17 +157,17 @@
     <el-drawer
       v-model="planMenuDialogVisible"
       :title="'【' + checkedPlan.name + '】菜单配置'"
-      size="600px"
+      size="min(90vw, 600px)"
       @close="closePlanMenuDialog"
     >
-      <div class="flex-x-between">
-        <el-input v-model="menuKeywords" clearable class="w-[150px]" placeholder="菜单名称">
+      <div class="plan-menu__header">
+        <el-input v-model="menuKeywords" clearable class="plan-menu__search" placeholder="菜单名称">
           <template #prefix>
             <Search />
           </template>
         </el-input>
 
-        <div class="flex-center ml-5">
+        <div class="plan-menu__actions">
           <el-button type="primary" size="small" plain @click="toggleMenuTree">
             <template #icon>
               <Switch />
@@ -180,7 +180,7 @@
             <template #content>
               如果只需勾选菜单权限，不需要勾选子菜单或者按钮权限，请关闭父子联动
             </template>
-            <el-icon class="ml-1 color-[--el-color-primary] inline-block cursor-pointer">
+            <el-icon class="plan-menu__hint">
               <QuestionFilled />
             </el-icon>
           </el-tooltip>
@@ -334,10 +334,7 @@ async function handleEditClick(planId) {
 }
 
 const handleSubmit = useDebounceFn(async () => {
-  const valid = await planFormRef.value?.validate().then(
-    () => true,
-    () => false,
-  );
+  const valid = await planFormRef.value?.validate().catch(() => false);
   if (!valid) return;
 
   loading.value = true;
@@ -350,7 +347,7 @@ const handleSubmit = useDebounceFn(async () => {
       ElMessage.success("新增成功");
     }
     closeDialog();
-    handleResetQuery();
+    void handleResetQuery();
   } finally {
     loading.value = false;
   }
@@ -378,7 +375,7 @@ async function handleDelete(planId) {
   try {
     await TenantPlanAPI.deleteByIds(String(planId));
     ElMessage.success("删除成功");
-    handleResetQuery();
+    void handleResetQuery();
   } finally {
     loading.value = false;
   }
@@ -477,6 +474,32 @@ watch(menuKeywords, (val) => {
 });
 
 onMounted(() => {
-  fetchData();
+  void fetchData();
 });
 </script>
+
+<style lang="scss" scoped>
+.plan-menu__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.plan-menu__search {
+  width: 150px;
+}
+
+.plan-menu__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 20px;
+}
+
+.plan-menu__hint {
+  display: inline-block;
+  margin-left: 4px;
+  color: var(--el-color-primary);
+  cursor: pointer;
+}
+</style>

@@ -54,6 +54,7 @@
   />
 </template>
 <script setup>
+import { Delete, Plus, ZoomIn } from "@element-plus/icons-vue";
 import FileAPI from "@/api/file";
 import { useUploadQueue } from "./useUploadQueue";
 
@@ -187,7 +188,7 @@ const handlePreviewClose = () => {
 };
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .image-action {
   padding: 0;
   margin: 0 8px;

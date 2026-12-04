@@ -142,6 +142,7 @@
 </template>
 
 <script setup>
+import { ArrowDown } from "@element-plus/icons-vue";
 import { ref, reactive, computed } from "vue";
 import { useResizeObserver } from "@vueuse/core";
 
@@ -316,7 +317,7 @@ const popoverContentRef = ref();
 }); */
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .reference :deep(.el-input__wrapper),
 .reference :deep(.el-input__inner) {
   cursor: pointer;

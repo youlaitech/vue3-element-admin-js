@@ -95,7 +95,7 @@
 
 <script setup>
 import { useFullscreen } from "@vueuse/core";
-import { Refresh } from "@element-plus/icons-vue";
+import { FullScreen, Refresh } from "@element-plus/icons-vue";
 
 import WorkflowAPI from "@/api/workflow";
 import { usePageTable } from "@/composables";

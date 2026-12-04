@@ -1,5 +1,5 @@
 <template>
-  <el-drawer v-model="visible" title="流程详情" size="720px">
+  <el-drawer v-model="visible" title="流程详情" size="min(90vw, 760px)">
     <el-skeleton v-if="loading" :rows="6" animated />
     <el-alert v-else-if="detailError" :title="detailError" type="error" :closable="false" />
     <template v-else-if="detail">

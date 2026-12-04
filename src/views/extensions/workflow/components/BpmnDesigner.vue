@@ -27,7 +27,7 @@
 
       <aside class="bpmn-designer__panel">
         <template v-if="selectedElement">
-          <el-form label-width="80px" label-position="top" class="bpmn-designer__form">
+          <el-form label-position="top" class="bpmn-designer__form">
             <el-form-item label="节点ID">
               <el-input :model-value="selectedElement.id" disabled />
             </el-form-item>
@@ -42,13 +42,13 @@
             <template v-if="isFormBindable">
               <el-form-item>
                 <template #label>
-                  <div class="flex-y-center">
+                  <div class="form-label">
                     发起表单
                     <el-tooltip
                       content="发起人启动流程时填写的表单，审批环节展示的也是这份表单数据"
                       placement="bottom"
                     >
-                      <el-icon class="ml-1 cursor-pointer"><QuestionFilled /></el-icon>
+                      <el-icon class="form-label__hint"><QuestionFilled /></el-icon>
                     </el-tooltip>
                   </div>
                 </template>
@@ -57,7 +57,7 @@
                   filterable
                   clearable
                   placeholder="选择已发布的工作流表单"
-                  class="w-full"
+                  class="form-field"
                   @update:model-value="updateProperty('formKey', String($event ?? ''))"
                 >
                   <el-option
@@ -73,13 +73,13 @@
             <template v-if="isUserTask">
               <el-form-item>
                 <template #label>
-                  <div class="flex-y-center">
+                  <div class="form-label">
                     办理人
                     <el-tooltip
                       content="单个用户名（登录账号）或 ${initiator}（发起人本人）；任务直接进入其待办"
                       placement="bottom"
                     >
-                      <el-icon class="ml-1 cursor-pointer"><QuestionFilled /></el-icon>
+                      <el-icon class="form-label__hint"><QuestionFilled /></el-icon>
                     </el-tooltip>
                   </div>
                 </template>
@@ -91,13 +91,13 @@
               </el-form-item>
               <el-form-item>
                 <template #label>
-                  <div class="flex-y-center">
+                  <div class="form-label">
                     候选组
                     <el-tooltip
                       content="选择角色，可多选；角色成员均可在待办中认领办理"
                       placement="bottom"
                     >
-                      <el-icon class="ml-1 cursor-pointer"><QuestionFilled /></el-icon>
+                      <el-icon class="form-label__hint"><QuestionFilled /></el-icon>
                     </el-tooltip>
                   </div>
                 </template>
@@ -108,7 +108,7 @@
                   collapse-tags
                   collapse-tags-tooltip
                   placeholder="选择可办理该节点的角色"
-                  class="w-full"
+                  class="form-field"
                   @update:model-value="updateCandidateGroups"
                 >
                   <el-option
@@ -124,13 +124,13 @@
             <template v-if="isSequenceFlow">
               <el-form-item>
                 <template #label>
-                  <div class="flex-y-center">
+                  <div class="form-label">
                     条件表达式
                     <el-tooltip
                       content="留空走默认分支；表达式引用表单字段或流程变量，如 ${days > 3}"
                       placement="bottom"
                     >
-                      <el-icon class="ml-1 cursor-pointer"><QuestionFilled /></el-icon>
+                      <el-icon class="form-label__hint"><QuestionFilled /></el-icon>
                     </el-tooltip>
                   </div>
                 </template>
@@ -384,6 +384,20 @@ defineExpose({
 </script>
 
 <style lang="scss" scoped>
+.form-label {
+  display: flex;
+  align-items: center;
+}
+
+.form-label__hint {
+  margin-left: 4px;
+  cursor: pointer;
+}
+
+.form-field {
+  width: 100%;
+}
+
 .bpmn-designer {
   display: flex;
   flex-direction: column;

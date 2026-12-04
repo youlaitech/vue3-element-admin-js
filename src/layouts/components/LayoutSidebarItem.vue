@@ -17,7 +17,7 @@
             <LayoutMenuIcon :icon="leafMenu.meta.icon || item.meta?.icon" />
             <span
               v-if="leafMenu.meta.title"
-              class="ml-2"
+              class="menu-title"
               :title="translateRouteTitle(leafMenu.meta.title)"
             >
               {{ translateRouteTitle(leafMenu.meta.title) }}
@@ -34,7 +34,11 @@
       <template #title>
         <template v-if="item.meta">
           <LayoutMenuIcon :icon="item.meta.icon" />
-          <span v-if="item.meta.title" class="ml-2" :title="translateRouteTitle(item.meta.title)">
+          <span
+            v-if="item.meta.title"
+            class="menu-title"
+            :title="translateRouteTitle(item.meta.title)"
+          >
             {{ translateRouteTitle(item.meta.title) }}
           </span>
           <span v-if="getBadge(item.meta)" class="menu-badge">
@@ -124,6 +128,10 @@ function getBadge(meta) {
 </script>
 
 <style lang="scss" scoped>
+.menu-title {
+  margin-left: 8px;
+}
+
 .menu-badge {
   height: 16px;
   padding: 0 6px;

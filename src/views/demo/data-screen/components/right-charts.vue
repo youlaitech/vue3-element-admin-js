@@ -1,5 +1,5 @@
 <template>
-  <div class="rightChart">
+  <div class="right-charts">
     <!-- 实时告警看板 -->
     <RealTimeAlarm />
     <!-- 实时运行监控 -->

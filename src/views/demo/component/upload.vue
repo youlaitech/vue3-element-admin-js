@@ -118,6 +118,7 @@
 </template>
 
 <script setup>
+import { Files, Link, Picture, PictureFilled } from "@element-plus/icons-vue";
 defineOptions({
   name: "Upload",
 });
@@ -139,7 +140,7 @@ const fileUrlsJson = computed(() =>
 );
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 $code-font: ui-monospace, SFMono-Regular, "Cascadia Mono", Consolas, monospace;
 
 .upload-demo {

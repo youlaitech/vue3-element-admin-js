@@ -13,7 +13,7 @@
           </el-form-item>
 
           <el-form-item label="平台" prop="platform">
-            <el-select v-model="params.platform" placeholder="全部" clearable style="width: 140px">
+            <el-select v-model="params.platform" class="w-field-md" placeholder="全部" clearable>
               <el-option
                 v-for="item in platformOptions"
                 :key="item.value"
@@ -24,7 +24,7 @@
           </el-form-item>
 
           <el-form-item label="状态" prop="status">
-            <el-select v-model="params.status" placeholder="全部" clearable style="width: 120px">
+            <el-select v-model="params.status" class="w-field-sm" placeholder="全部" clearable>
               <el-option label="正常" :value="CommonStatus.ENABLED" />
               <el-option label="禁用" :value="CommonStatus.DISABLED" />
             </el-select>
@@ -142,7 +142,7 @@
     <el-dialog
       v-model="dialogState.visible"
       :title="dialogState.title"
-      width="640px"
+      width="600px"
       @close="closeDialog"
     >
       <el-form ref="dataFormRef" :model="formData" :rules="rules" label-width="100px">
@@ -155,7 +155,7 @@
         </el-form-item>
 
         <el-form-item label="平台" prop="platform">
-          <el-select v-model="formData.platform" placeholder="请选择平台" style="width: 100%">
+          <el-select v-model="formData.platform" placeholder="请选择平台">
             <el-option
               v-for="item in platformOptions"
               :key="item.value"

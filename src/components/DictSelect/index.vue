@@ -2,10 +2,10 @@
   <el-select
     v-if="type === 'select'"
     v-model="selectedSingle"
+    class="dict-select"
     :placeholder="placeholder"
     :disabled="disabled"
     clearable
-    :style="style"
   >
     <el-option
       v-for="option in options"
@@ -18,8 +18,8 @@
   <el-radio-group
     v-else-if="type === 'radio'"
     v-model="selectedSingle"
+    class="dict-select"
     :disabled="disabled"
-    :style="style"
   >
     <el-radio v-for="option in options" :key="option.value" :value="option.value">
       {{ option.label }}
@@ -29,8 +29,8 @@
   <el-checkbox-group
     v-else-if="type === 'checkbox'"
     v-model="selectedMulti"
+    class="dict-select"
     :disabled="disabled"
-    :style="style"
   >
     <el-checkbox v-for="option in options" :key="option.value" :value="option.value">
       {{ option.label }}
@@ -69,15 +69,6 @@ const props = defineProps({
   disabled: {
     type: Boolean,
     default: false,
-  },
-  /** 行内样式（默认宽度 300px） */
-  style: {
-    type: Object,
-    default: () => {
-      return {
-        width: "300px",
-      };
-    },
   },
 });
 
@@ -123,3 +114,9 @@ watch(
   { immediate: true },
 );
 </script>
+
+<style lang="scss" scoped>
+.dict-select {
+  width: 300px;
+}
+</style>

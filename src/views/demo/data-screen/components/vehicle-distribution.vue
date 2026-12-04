@@ -1,5 +1,5 @@
 <template>
-  <BaseChart ref="chart" flex-1 />
+  <BaseChart ref="chart" class="data-screen-chart" />
 </template>
 <script setup>
 import { city } from "../utils/series-data";
@@ -120,3 +120,9 @@ const options = {
   ],
 };
 </script>
+
+<style lang="scss" scoped>
+.data-screen-chart {
+  flex: 1;
+}
+</style>

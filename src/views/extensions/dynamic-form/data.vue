@@ -97,8 +97,8 @@
     </el-card>
 
     <!-- 数据详情抽屉：form-create 只读回显提交时的表单结构 -->
-    <el-drawer v-model="detailState.visible" title="数据详情" size="560px">
-      <el-descriptions v-if="detailRow" :column="2" border class="data-detail__desc">
+    <el-drawer v-model="detailState.visible" title="数据详情" size="min(90vw, 600px)">
+      <el-descriptions v-if="detailRow" :column="2" border class="mb-4">
         <el-descriptions-item label="提交人">
           {{ detailRow.createByName || "匿名" }}
         </el-descriptions-item>
@@ -119,7 +119,7 @@
 <script setup>
 import { useFullscreen } from "@vueuse/core";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { Refresh } from "@element-plus/icons-vue";
+import { FullScreen, Refresh } from "@element-plus/icons-vue";
 
 import FormAPI from "@/api/form";
 import { usePageTable, useTableSelection } from "@/composables";
@@ -337,9 +337,5 @@ async function handleExport() {
   font-size: 15px;
   font-weight: 600;
   color: var(--el-text-color-primary);
-}
-
-.data-detail__desc {
-  margin-bottom: 16px;
 }
 </style>

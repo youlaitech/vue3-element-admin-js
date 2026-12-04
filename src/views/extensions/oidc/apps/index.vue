@@ -160,7 +160,7 @@ function handleAppClick(app) {
 }
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 /* 分组按内容高度排列，不占用页面剩余高度 */
 .page-content :deep(.el-card__body) {
   grid-template-rows: none;

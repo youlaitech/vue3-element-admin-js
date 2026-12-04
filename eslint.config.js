@@ -81,7 +81,7 @@ export default [
     },
     rules: {
       // 基础规则
-      "no-console": ["error", { allow: ["warn", "error", "debug"] }],
+      "no-console": ["error", { allow: ["warn", "error"] }],
       "no-debugger": "error",
 
       // ES6+ 规则
@@ -163,6 +163,27 @@ export default [
         },
       ],
       "vue/component-name-in-template-casing": ["error", "PascalCase"],
+      // SFC 块标签属性顺序由 vue/block-order 约束，模板属性按统一顺序排列
+      "vue/attributes-order": [
+        "error",
+        {
+          order: [
+            "DEFINITION",
+            "LIST_RENDERING",
+            "CONDITIONALS",
+            "RENDER_MODIFIERS",
+            "GLOBAL",
+            "UNIQUE",
+            "SLOT",
+            "TWO_WAY_BINDING",
+            "OTHER_DIRECTIVES",
+            "OTHER_ATTR",
+            "EVENTS",
+            "CONTENT",
+          ],
+          alphabetical: false,
+        },
+      ],
     },
   },
 

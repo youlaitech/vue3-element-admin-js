@@ -1,6 +1,6 @@
 <template>
   <el-card shadow="never" class="dept-card">
-    <el-input v-model="deptName" class="dept-card__search" placeholder="搜索部门" clearable>
+    <el-input v-model="deptName" class="mb-[10px]" placeholder="搜索部门" clearable>
       <template #prefix>
         <el-icon><Search /></el-icon>
       </template>
@@ -20,6 +20,7 @@
 </template>
 
 <script setup>
+import { Search } from "@element-plus/icons-vue";
 import DeptAPI from "@/api/system/dept";
 
 /**
@@ -87,10 +88,6 @@ onBeforeMount(() => {
     min-height: 0;
     padding: 12px;
   }
-}
-
-.dept-card__search {
-  margin-bottom: 10px;
 }
 
 .dept-card__tree {

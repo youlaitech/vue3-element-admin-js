@@ -1,4 +1,6 @@
-import { ElNotification } from "element-plus";
+// 子路径引入：barrel 入口会把全部组件拉进初始包；样式随组件显式引入
+import { ElNotification } from "element-plus/es/components/notification/index.mjs";
+import "element-plus/es/components/notification/style/index";
 import { onMounted, onUnmounted, ref } from "vue";
 
 /**

@@ -155,20 +155,20 @@
     <el-dialog
       v-model="dialogState.visible"
       :title="dialogState.title"
-      width="560px"
+      width="600px"
       @close="closeDialog"
     >
-      <el-form ref="modelFormRef" :model="formData" :rules="rules" label-width="90px">
+      <el-form ref="modelFormRef" :model="formData" :rules="rules" label-width="100px">
         <el-form-item label="流程名称" prop="name">
           <el-input v-model="formData.name" placeholder="请输入流程名称" />
         </el-form-item>
 
         <el-form-item prop="key">
           <template #label>
-            <div class="flex-y-center">
+            <div class="form-label">
               流程标识
               <el-tooltip content="创建后不可修改，建议用有业务含义的英文编码" placement="bottom">
-                <el-icon class="ml-1 cursor-pointer">
+                <el-icon class="form-label__hint">
                   <QuestionFilled />
                 </el-icon>
               </el-tooltip>
@@ -211,7 +211,7 @@
 <script setup>
 import { useFullscreen } from "@vueuse/core";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { QuestionFilled, Refresh } from "@element-plus/icons-vue";
+import { FullScreen, QuestionFilled, Refresh } from "@element-plus/icons-vue";
 
 import WorkflowAPI from "@/api/workflow";
 import router from "@/router";
@@ -489,11 +489,20 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+.form-label {
+  display: flex;
+  align-items: center;
+}
+
+.form-label__hint {
+  margin-left: 4px;
+  cursor: pointer;
+}
+
 .workflow-diagram {
   height: 520px;
 }
 
-/* 版本号与开关同行排布 */
 .publish-version {
   margin-right: 8px;
   font-size: 12px;

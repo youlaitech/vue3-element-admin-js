@@ -185,7 +185,7 @@
     <el-dialog
       v-model="dialogState.visible"
       :title="dialogState.title"
-      width="560px"
+      width="600px"
       @close="closeDialog"
     >
       <el-form ref="formDefinitionFormRef" :model="formData" :rules="rules" label-width="100px">
@@ -195,10 +195,10 @@
 
         <el-form-item prop="formKey">
           <template #label>
-            <div class="flex-y-center">
+            <div class="form-label">
               表单标识
               <el-tooltip content="创建后不可修改，建议用有业务含义的英文编码" placement="bottom">
-                <el-icon class="ml-1 cursor-pointer">
+                <el-icon class="form-label__hint">
                   <QuestionFilled />
                 </el-icon>
               </el-tooltip>
@@ -213,13 +213,13 @@
 
         <el-form-item prop="category">
           <template #label>
-            <div class="flex-y-center">
+            <div class="form-label">
               表单类型
               <el-tooltip
                 content="普通表单用于公开收集/菜单挂载；工作流表单可被流程绑定为发起或办理表单"
                 placement="bottom"
               >
-                <el-icon class="ml-1 cursor-pointer">
+                <el-icon class="form-label__hint">
                   <QuestionFilled />
                 </el-icon>
               </el-tooltip>
@@ -273,7 +273,7 @@
 <script setup>
 import { useFullscreen } from "@vueuse/core";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { QuestionFilled, Refresh } from "@element-plus/icons-vue";
+import { FullScreen, QuestionFilled, Refresh } from "@element-plus/icons-vue";
 
 import FormAPI from "@/api/form";
 import router from "@/router";
@@ -579,7 +579,17 @@ onMounted(() => {
 });
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
+.form-label {
+  display: flex;
+  align-items: center;
+}
+
+.form-label__hint {
+  margin-left: 4px;
+  cursor: pointer;
+}
+
 /* 表单名称 + 公开标签同行展示，避免长名称触发折行 */
 .form-name {
   display: inline-flex;

@@ -1,5 +1,5 @@
 <template>
-  <div class="leftChart">
+  <div class="left-charts">
     <!-- 车辆实时状态 -->
     <RealTimeStatus />
 

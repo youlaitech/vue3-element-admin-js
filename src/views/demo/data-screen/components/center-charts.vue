@@ -1,8 +1,8 @@
 <template>
-  <div class="centerChart">
+  <div class="center-charts">
     <!-- 文字滚动 -->
     <TextCarousel />
-    <div class="vehicleCharging">
+    <div class="vehicle-charging">
       <!-- 充电数据 -->
       <VehicleChargingChart />
     </div>

@@ -32,6 +32,7 @@
 </template>
 
 <script setup>
+import { CircleCloseFilled, Plus } from "@element-plus/icons-vue";
 import FileAPI from "@/api/file";
 
 /**
@@ -162,7 +163,7 @@ const onError = (error) => {
 };
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 :deep(.el-upload--picture-card) {
   position: relative;
   width: v-bind("props.style.width ?? '150px'");

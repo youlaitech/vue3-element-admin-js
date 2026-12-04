@@ -13,7 +13,7 @@
           </el-form-item>
 
           <el-form-item prop="status" label="状态">
-            <el-select v-model="params.status" placeholder="全部" clearable style="width: 120px">
+            <el-select v-model="params.status" class="w-field-sm" placeholder="全部" clearable>
               <el-option label="正常" :value="CommonStatus.ENABLED" />
               <el-option label="禁用" :value="CommonStatus.DISABLED" />
             </el-select>
@@ -187,7 +187,7 @@
           label="租户套餐"
           prop="planId"
         >
-          <el-select v-model="formData.planId" placeholder="请选择租户套餐" style="width: 100%">
+          <el-select v-model="formData.planId" placeholder="请选择租户套餐">
             <el-option
               v-for="item in planOptions"
               :key="item.value"
@@ -254,21 +254,16 @@
     <el-dialog
       v-model="tenantPlanSelectVisible"
       title="更换租户套餐"
-      width="520px"
+      width="480px"
       @close="closeTenantPlanSelectDialog"
     >
-      <el-form label-width="90px" class="mb-3">
+      <el-form label-width="100px" class="mb-3">
         <el-form-item label="当前套餐">
           <el-input :model-value="resolvePlanLabel(checkedTenant.planId)" disabled />
         </el-form-item>
 
         <el-form-item label="目标套餐">
-          <el-select
-            v-model="tenantPlanId"
-            placeholder="请选择租户套餐"
-            style="width: 100%"
-            @change="handlePlanChange"
-          >
+          <el-select v-model="tenantPlanId" placeholder="请选择租户套餐" @change="handlePlanChange">
             <el-option
               v-for="item in planOptions"
               :key="item.value"
@@ -279,10 +274,12 @@
         </el-form-item>
       </el-form>
 
-      <div class="mb-3">
-        <div class="mb-2 font-medium">升级场景</div>
-        <div class="mb-3">升级套餐后，将解锁更多功能菜单，需在套餐功能配置中手动启用。</div>
-        <div class="mb-2 font-medium">降级场景（红色 / warning）</div>
+      <div class="tenant-plan-tip">
+        <div class="tenant-plan-tip__title">升级场景</div>
+        <div class="tenant-plan-tip__text">
+          升级套餐后，将解锁更多功能菜单，需在套餐功能配置中手动启用。
+        </div>
+        <div class="tenant-plan-tip__title">降级场景（红色 / warning）</div>
         <el-alert
           type="warning"
           :closable="false"
@@ -309,7 +306,7 @@
     <el-drawer
       v-model="tenantPlanDialogVisible"
       title="套餐功能配置"
-      size="640px"
+      size="min(90vw, 600px)"
       @close="closeTenantPlanDialog"
     >
       <el-alert
@@ -319,9 +316,9 @@
         class="mb-3"
         :title="`当前功能基于「${resolvePlanLabel(tenantPlanId)}」，你可以关闭不需要的功能。如需增加功能，请升级套餐。`"
       />
-      <div class="text-xs text-gray-500 mb-2">仅展示当前套餐包含的功能</div>
+      <div class="tenant-menu-hint">仅展示当前套餐包含的功能</div>
 
-      <el-scrollbar class="h-[60vh]">
+      <el-scrollbar class="tenant-menu-scroll">
         <ElTree
           ref="menuTreeRef"
           node-key="value"
@@ -951,3 +948,28 @@ onMounted(() => {
   fetchPlanOptions();
 });
 </script>
+
+<style lang="scss" scoped>
+.tenant-plan-tip {
+  margin-bottom: 12px;
+
+  &__title {
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  &__text {
+    margin-bottom: 12px;
+  }
+}
+
+.tenant-menu-hint {
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+
+.tenant-menu-scroll {
+  height: 60vh;
+}
+</style>

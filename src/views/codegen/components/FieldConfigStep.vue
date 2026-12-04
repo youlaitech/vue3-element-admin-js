@@ -26,7 +26,7 @@
           只看 AI 改动（{{ aiChangedCount }}）
         </el-checkbox>
         <el-divider v-if="aiChangedCount" direction="vertical" />
-        <span class="text-sm text-gray-500">批量:</span>
+        <span class="field-config__bulk-label">批量:</span>
         <el-dropdown @command="(cmd) => bulkSet(cmd.key, cmd.value)">
           <el-button size="small" type="primary" plain>
             <el-icon><Search /></el-icon>
@@ -86,7 +86,7 @@
             'is-located': locatedColumn === row.columnName,
           }"
         >
-          <el-icon class="sortable-handle cursor-move text-gray-400 hover:text-primary">
+          <el-icon class="sortable-handle field-config__drag">
             <Rank />
           </el-icon>
           <span class="field-column" :title="row.columnName">{{ row.columnName }}</span>
@@ -131,6 +131,7 @@
                   :key="key"
                   :label="item.label"
                   :value="item.value"
+                  :disabled="isQueryTypeDisabled(row, key)"
                 />
               </el-select>
             </div>
@@ -193,6 +194,7 @@
 </template>
 
 <script setup>
+import { EditPen, List, Rank, Search } from "@element-plus/icons-vue";
 import Sortable from "sortablejs";
 import { FormTypeEnum, QueryTypeEnum } from "@/enums/codegen";
 
@@ -216,6 +218,15 @@ const props = defineProps({
 
 const formTypeOptions = FormTypeEnum;
 const queryTypeOptions = QueryTypeEnum;
+/**
+ * 判断查询方式是否适用于字段类型
+ */
+function isQueryTypeDisabled(row, key) {
+  if (key === "IN") return row.fieldType === "byte[]";
+  if (key === "BETWEEN") return row.fieldType === "Boolean" || row.fieldType === "byte[]";
+  return false;
+}
+
 const listRef = ref();
 const sortFlag = ref(null);
 const fieldConfigs = computed(() => formData.value?.fieldConfigs || []);
@@ -336,7 +347,21 @@ onBeforeUnmount(() => {
 });
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
+.field-config__bulk-label {
+  font-size: 14px;
+  color: var(--el-text-color-regular);
+}
+
+.field-config__drag {
+  color: var(--el-text-color-placeholder);
+  cursor: move;
+
+  &:hover {
+    color: var(--el-color-primary);
+  }
+}
+
 .field-config-step {
   .stats-bar {
     display: flex;

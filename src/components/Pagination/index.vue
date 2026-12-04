@@ -75,32 +75,35 @@ watch(
     const lastPage = Math.ceil(newVal / pageSize.value);
     if (newVal > 0 && currentPage.value > lastPage) {
       currentPage.value = lastPage;
-      emit("pagination", { page: currentPage.value, limit: pageSize.value });
+      emit("pagination");
     }
   },
 );
 /**
  * 切换每页条数时回到第一页，并触发分页请求
  */
-function handleSizeChange(val) {
+function handleSizeChange() {
   currentPage.value = 1;
-  emit("pagination", { page: currentPage.value, limit: val });
+  emit("pagination");
 }
 
 /**
  * 切换页码时触发分页请求
  */
-function handleCurrentChange(val) {
-  emit("pagination", { page: val, limit: pageSize.value });
+function handleCurrentChange() {
+  emit("pagination");
 }
 </script>
 
 <style lang="scss" scoped>
 .pagination-container {
   display: flex;
-  justify-content: flex-end;
   padding-top: 14px;
-  overflow: visible;
+
+  // 右对齐用自动外边距：内容宽于容器时溢出到右侧，外层 el-scrollbar 才能横向滚动
+  .el-pagination {
+    margin-left: auto;
+  }
 }
 
 .pagination-container.is-hidden {

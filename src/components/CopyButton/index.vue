@@ -8,6 +8,7 @@
 </template>
 
 <script setup>
+import { DocumentCopy } from "@element-plus/icons-vue";
 defineOptions({
   name: "CopyButton",
   inheritAttrs: false,
