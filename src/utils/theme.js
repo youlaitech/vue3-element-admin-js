@@ -19,9 +19,9 @@ function rgbToHex(r, g, b) {
 
 /**
  * 加深颜色值
- * @param {String} color 颜色值字符串
- * @param {Number} level 加深的程度，限 0-1 之间
- * @returns {String} 返回处理后的颜色值
+ *
+ * @param color 颜色值字符串
+ * @param level 加深的程度，限 0-1 之间
  */
 function getDarkColor(color, level) {
   const rgb = hexToRgb(color);
@@ -31,9 +31,9 @@ function getDarkColor(color, level) {
 
 /**
  * 变浅颜色值
- * @param {String} color 颜色值字符串
- * @param {Number} level 变浅的程度，限 0-1 之间
- * @returns {String} 返回处理后的颜色值
+ *
+ * @param color 颜色值字符串
+ * @param level 变浅的程度，限 0-1 之间
  */
 const getLightColor = (color, level) => {
   const rgb = hexToRgb(color);

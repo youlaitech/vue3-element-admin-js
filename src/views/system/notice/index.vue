@@ -337,7 +337,6 @@ const NOTICE_STATUS_REVOKED = -1;
 const NOTICE_TARGET_ALL = 1;
 const NOTICE_TARGET_SPECIFIED = 2;
 
-// 分页表格数据管理
 const { loading, list, total, params, fetchData, handleQuery, handleResetQuery } = usePageTable({
   initialParams: {
     pageNum: 1,
@@ -440,7 +439,6 @@ function buildSubmitPayload() {
 
 /**
  * 重置表单数据和验证状态
- * 重置表单数据
  */
 function resetForm() {
   noticeFormRef.value?.resetFields();

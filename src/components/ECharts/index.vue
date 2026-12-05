@@ -81,11 +81,9 @@ const initChart = () => {
     }
   }
 };
-// 监听尺寸变化，自动调整
 useResizeObserver(chartRef, () => {
   chartInstance?.resize();
 });
-// 监听 options 变化，更新图表
 watch(
   () => props.options,
   (newOptions) => {

@@ -315,14 +315,12 @@ defineOptions({
   inheritAttrs: false,
 });
 
-// 左侧角色列表折叠状态
 const sidebarCollapsed = ref(false);
 
 const roleFormRef = ref();
 const permWrapperRef = ref(null);
 const { toggle: toggleFullscreen } = useFullscreen(permWrapperRef);
 
-// 自定义数据权限取值
 const DATA_SCOPE_CUSTOM = 5;
 
 const dataScopeOptions = [
@@ -433,7 +431,6 @@ function buildPermissionModel(nodes) {
   return { rows, ancestorsById, descendantIdsById };
 }
 
-// 权限表格数据与勾选状态
 const permRows = ref([]);
 const checkedIds = ref(new Set());
 const permLoading = ref(false);
@@ -452,7 +449,6 @@ const collapsedIds = ref(new Set());
 
 // 节点祖先链，勾选子级时用于回填父级
 let ancestorsById = new Map();
-// 节点及其全部后代的 ID
 let descendantIdsById = new Map();
 
 // 菜单树只请求一次，切换角色时复用
@@ -486,7 +482,6 @@ function filterPermRows(rows, keyword) {
   return rows.filter((row) => matchedIds.has(row.id));
 }
 
-// 权限表格渲染数据
 const displayRows = computed(() => {
   const rows = filterPermRows(permRows.value, permKeywords.value);
   // 搜索时全部展开，避免命中的菜单被折叠藏起来
@@ -508,7 +503,6 @@ const displayRows = computed(() => {
   return visible;
 });
 
-// 带下级菜单行的节点
 const collapsibleIds = computed(() =>
   permRows.value.filter((row) => row.group).map((row) => row.id),
 );
@@ -588,12 +582,8 @@ function handleQuery() {
   fetchRoles();
 }
 
-// 输入即筛
 const handleSearchInput = useDebounceFn(handleQuery, 300);
 
-/**
- * 角色列表翻页
- */
 function handlePageChange() {
   fetchRoles();
 }

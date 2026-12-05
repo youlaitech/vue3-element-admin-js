@@ -9,12 +9,6 @@ import { getEpIconNames } from "@/utils/ep-icons";
 export const svgIconNames = Object.keys(import.meta.glob("../assets/icons/*.svg")).map((path) =>
   path.replace(/.*\/(.*)\.svg$/, "$1"),
 );
-/**
- * Element Plus 图标名
- *
- * @description
- * 存入菜单时需加 el-icon- 前缀
- */
 
 /**
  * 按候选词匹配图标名

@@ -176,7 +176,6 @@ const { toggle: toggleFullscreen } = useFullscreen(tableWrapperRef);
 const queryFormRef = ref();
 const dataFormRef = ref();
 
-// 分页表格数据管理
 const { loading, list, total, params, fetchData, handleQuery, handleResetQuery } = usePageTable({
   initialParams: { pageNum: 1, pageSize: 10, keywords: "" },
   request: ConfigAPI.getPage,
@@ -231,7 +230,6 @@ async function openDialog(id) {
   }
 }
 
-// 刷新缓存
 const refreshCache = useDebounceFn(async () => {
   await ConfigAPI.refreshCache();
   ElMessage.success("刷新成功");

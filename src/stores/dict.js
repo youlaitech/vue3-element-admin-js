@@ -48,7 +48,7 @@ export const useDictStore = defineStore("dict", () => {
   };
 
   /**
-   * 复用字典缓存与在途请求，丢弃失效后的旧响应
+   * 读取已缓存的字典项，未加载时返回空数组
    */
   const getDictItems = (dictCode) => {
     return dictCache.value[dictCode] || [];

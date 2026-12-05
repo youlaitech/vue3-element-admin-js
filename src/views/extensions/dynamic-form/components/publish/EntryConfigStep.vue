@@ -163,9 +163,6 @@ const props = defineProps({
   },
 });
 
-/**
- * 上抛复制分享链接操作
- */
 const emit = defineEmits(["copy"]);
 const menuForm = defineModel("menuForm", { type: Object, required: true });
 const shareEnabled = defineModel("shareEnabled", { type: Boolean, required: true });

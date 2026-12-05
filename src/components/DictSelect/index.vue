@@ -102,7 +102,7 @@ const selectedMulti = computed({
 });
 
 // 空编码跳过：设计器画布上未配置字典编码时不发无效请求；
-// watch 而非 onMounted：设计器右侧面板修改编码后画布即时刷新选项）
+// watch 而非 onMounted：设计器右侧面板修改编码后画布即时刷新选项
 watch(
   () => props.code,
   async (code) => {

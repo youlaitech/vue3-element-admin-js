@@ -9,10 +9,8 @@ defineOptions({
   inheritAttrs: false,
 });
 
-/**
- * 按提交时的快照只读回显表单，不使用设计器当前规则
- * 同一组件切换快照时，重新解析规则、选项和数据
- */
+// 按提交时的快照只读回显表单，不使用设计器当前规则
+// 同一组件切换快照时，重新解析规则、选项和数据
 const props = defineProps({
   /** 表单规则（form-create rule 数组 JSON 字符串） */
   formJson: {

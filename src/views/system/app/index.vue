@@ -241,7 +241,6 @@ const dataFormRef = ref();
 const tableWrapperRef = ref(null);
 const { toggle: toggleFullscreen } = useFullscreen(tableWrapperRef);
 
-// 三方平台下拉选项
 const platformOptions = [
   { value: "WECHAT_MP", label: "微信公众号" },
   { value: "WECHAT_MINI", label: "微信小程序" },

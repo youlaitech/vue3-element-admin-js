@@ -78,7 +78,7 @@
                 type="primary"
                 size="small"
                 link
-                icon="menu"
+                :icon="Menu"
                 @click="handleAssignMenuClick(scope.row)"
               >
                 菜单配置
@@ -220,7 +220,7 @@
 
 <script setup>
 import { ElMessage, ElMessageBox } from "element-plus";
-import { FullScreen, QuestionFilled, Refresh, Search, Switch } from "@element-plus/icons-vue";
+import { FullScreen, Menu, QuestionFilled, Refresh, Search, Switch } from "@element-plus/icons-vue";
 
 import MenuAPI from "@/api/system/menu";
 import TenantPlanAPI from "@/api/system/tenant-plan";
@@ -240,7 +240,6 @@ const queryFormRef = ref();
 const planFormRef = ref();
 const menuTreeRef = ref();
 
-// 分页表格数据管理
 const { loading, list, total, params, fetchData, handleQuery, handleResetQuery } = usePageTable({
   initialParams: {
     pageNum: 1,

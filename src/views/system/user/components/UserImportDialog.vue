@@ -35,7 +35,7 @@
                   格式为 *.xlsx / *.xls，文件不超过1M
                   <el-link
                     type="primary"
-                    icon="download"
+                    :icon="Download"
                     underline="never"
                     @click="downloadTemplate"
                   >
@@ -84,19 +84,15 @@
 </template>
 
 <script setup>
-import { UploadFilled } from "@element-plus/icons-vue";
+import { Download, UploadFilled } from "@element-plus/icons-vue";
 import { ElMessage } from "element-plus";
 import UserAPI from "@/api/system/user";
 import { ApiCodeEnum } from "@/enums/api";
 import { downloadFile } from "@/utils/download";
 
-/**
- * 导入成功后通知父组件刷新
- */
 const emit = defineEmits(["import-success"]);
-/**
- * 弹窗可见状态
- */
+
+// 弹窗可见状态
 const visible = defineModel("modelValue", {
   type: Boolean,
   required: true,

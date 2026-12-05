@@ -40,7 +40,7 @@
 </template>
 
 <script setup>
-import ToDetail from "@/views/demo/route/multi-level/components/ToDetail";
+import ToDetail from "@/views/demo/route/multi-level/components/to-detail";
 
 defineOptions({ name: "MultiLevelLevelThreeA" });
 </script>

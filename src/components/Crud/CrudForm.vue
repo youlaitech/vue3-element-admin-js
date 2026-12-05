@@ -424,6 +424,9 @@ async function handleSubmit() {
   }
 }
 
+/**
+ * 读取当前模型引用或指定字段
+ */
 function getFormData(key) {
   return key === undefined ? formData : formData[key];
 }

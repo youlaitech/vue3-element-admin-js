@@ -371,7 +371,6 @@ const pvIsUp = computed(() => (visitSummary.value.pvGrowthRate ?? 0) > 0);
 /** 千分位格式化，空值显示占位符 */
 const fmt = (n) => (n == null ? "--" : n.toLocaleString("en-US"));
 
-// 用户统计：总数取接口真实数据，无权限时降级为占位符
 const userSummary = ref(null);
 function fetchUserSummary() {
   AnalyticsAPI.getUserSummary()
@@ -445,7 +444,7 @@ function colorWithAlpha(color, alpha) {
 }
 
 /**
- * 拉取访问汇总数据
+ * 拉取访问概览数据
  */
 function fetchVisitSummary() {
   AnalyticsAPI.getVisitSummary().then((d) => {

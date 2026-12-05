@@ -204,7 +204,6 @@ const dictItemFormRef = ref();
 // 标签类型可选项
 const tagTypeOptions = ["primary", "success", "info", "warning", "danger"];
 
-// 分页表格数据管理
 const { loading, list, total, params, fetchData, handleQuery, handleResetQuery } = usePageTable({
   initialParams: {
     pageNum: 1,

@@ -21,7 +21,7 @@
 </template>
 
 <script setup>
-import DataScreenHeader from "./components/DataScreenHeader.vue";
+import DataScreenHeader from "./components/data-screen-header.vue";
 
 import "./assets/styles/index.scss";
 

@@ -33,7 +33,6 @@ const props = defineProps({
  */
 function handleClipboard() {
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    // 使用 Clipboard API
     navigator.clipboard.writeText(props.text).then(
       () => {
         ElMessage.success("复制成功");

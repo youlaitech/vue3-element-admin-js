@@ -292,14 +292,12 @@ const { toggle: toggleFullscreen } = useFullscreen(tableWrapperRef);
 const queryFormRef = ref();
 const formDefinitionFormRef = ref();
 
-// 状态下拉/标签展示映射
 const statusOptions = {
   [FormStatus.DRAFT]: "草稿",
   [FormStatus.PUBLISHED]: "已发布",
   [FormStatus.DISABLED]: "已停用",
 };
 
-// 类型下拉/标签展示映射
 const categoryOptions = {
   normal: "普通表单",
   workflow: "工作流表单",
@@ -327,7 +325,6 @@ function statusTagType(status) {
   }
 }
 
-// 分页表格数据管理
 const { loading, list, total, params, fetchData, handleQuery, handleResetQuery } = usePageTable({
   initialParams: {
     pageNum: 1,

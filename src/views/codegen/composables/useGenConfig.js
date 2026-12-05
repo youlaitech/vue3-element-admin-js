@@ -56,7 +56,7 @@ export function useGenConfig() {
     { deep: true, immediate: true },
   );
   /**
-   * 未保存过的表页面类型为空，统一补成普通表单
+   * 未保存过的表页面类型为空，统一补成 CrudPage 页面
    */
   function applyDefaults(config) {
     if (!config.pageType) {

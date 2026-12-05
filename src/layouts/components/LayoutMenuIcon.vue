@@ -7,9 +7,8 @@
 
 <script setup>
 import { resolveEpIcon } from "@/utils/ep-icons";
-/**
- * 菜单图标：按图标名渲染组件
- */
+
+// 菜单图标：按图标名渲染组件
 const props = defineProps({
   icon: {
     type: String,

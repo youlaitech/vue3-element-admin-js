@@ -379,7 +379,6 @@ const userFormRef = ref();
 const resetPasswordFormRef = ref();
 const sidebarCollapsed = ref(false);
 
-// 分页表格数据管理
 const { loading, list, total, params, fetchData, handleQuery, handleResetQuery } = usePageTable({
   initialParams: {
     pageNum: 1,
@@ -442,8 +441,6 @@ const resetPasswordRules = {
 
 /**
  * 取昵称/用户名首字母作为头像占位文本
- *
- * @param row 用户行数据
  */
 function getAvatarText(row) {
   const text = row.nickname || row.username || "?";
@@ -475,16 +472,11 @@ async function loadFormOptions() {
   ]);
 }
 
-/**
- * 打开用户表单弹窗
- */
 function openDialog() {
   dialogState.visible = true;
 }
 
-/**
- * 关闭用户表单弹窗并清理临时状态
- */
+// 关闭用户表单抽屉时清空表单状态
 function closeDialog() {
   dialogState.visible = false;
   resetForm();
@@ -502,18 +494,12 @@ function resetForm() {
   Object.assign(formData, initialFormData);
 }
 
-/**
- * 打开新增弹窗
- */
 async function handleCreate() {
   dialogState.title = "新增用户";
   await loadFormOptions();
   openDialog();
 }
 
-/**
- * 打开编辑弹窗并回填数据
- */
 async function handleEdit(id) {
   dialogState.title = "修改用户";
   await loadFormOptions();
@@ -546,9 +532,9 @@ const handleSubmit = useDebounceFn(async () => {
 }, 300);
 
 /**
- * 删除单个或批量用户，删除前拦住"把自己删掉"这条路径
+ * 删除用户，当前登录用户不可删除
  *
- * @param id 指定时按单个用户删除，不指定时删除表格勾选项
+ * @param id 指定时删除单个用户，不指定时删除表格勾选项
  */
 async function handleDelete(id) {
   const userIds = id ?? selectedIds.value.join(",");
@@ -557,7 +543,7 @@ async function handleDelete(id) {
     return;
   }
 
-  // 安全检查：防止删除当前登录用户
+  // 防止删除当前登录用户
   const currentUserId = userStore.userInfo?.userId;
   if (currentUserId) {
     const isCurrentUserInList = id
@@ -599,9 +585,6 @@ async function handleExport() {
   ElMessage.success("导出成功");
 }
 
-/**
- * 打开用户导入弹窗
- */
 function openImportDialog() {
   importDialogVisible.value = true;
 }
@@ -630,7 +613,7 @@ function closeResetPasswordDialog() {
 }
 
 /**
- * 重置密码表单状态
+ * 清理重置密码表单和弹窗状态
  */
 function clearResetPasswordState() {
   resetPasswordFormRef.value?.resetFields();

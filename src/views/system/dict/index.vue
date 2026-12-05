@@ -161,7 +161,6 @@ defineOptions({
   inheritAttrs: false,
 });
 
-// 左侧字典类型折叠状态：折叠后右侧顶部仍会显示当前字典，用以免丢失上下文
 const sidebarCollapsed = ref(false);
 
 const dictFormRef = ref();
@@ -169,7 +168,6 @@ const dictFormRef = ref();
 // 当前选中的字典类型，右侧字典项据此联动
 const currentType = ref();
 
-// 字典类型列表分页数据管理
 const { loading, list, total, params, fetchData } = usePageTable({
   initialParams: {
     pageNum: 1,
@@ -202,9 +200,6 @@ function handleQuery() {
 // 输入即筛
 const handleSearchInput = useDebounceFn(handleQuery, 300);
 
-/**
- * 左侧列表翻页
- */
 function handlePageChange() {
   fetchTypes();
 }

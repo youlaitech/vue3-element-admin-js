@@ -159,7 +159,6 @@ const MAX_FIELD_COLUMNS = 6;
 
 const displayFields = computed(() => fields.value.slice(0, MAX_FIELD_COLUMNS));
 
-// 分页表格数据管理
 const { loading, list, total, params, fetchData } = usePageTable({
   initialParams: { pageNum: 1, pageSize: 10 },
   request: (queryParams) => FormAPI.getSubmissionPage(formKey.value, queryParams),

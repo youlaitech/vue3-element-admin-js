@@ -26,12 +26,7 @@ defineOptions({
   inheritAttrs: false,
 });
 
-/**
- * 审批记录时间线
- *
- * @description 按时间正序展示各节点办理人与审批意见，
- * 未办理节点（当前待办）以 primary 色区分
- */
+// 审批记录时间线：未办理节点（当前待办）以 primary 色区分
 defineProps({
   /** 审批记录（按时间正序） */
   history: {

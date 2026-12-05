@@ -58,7 +58,6 @@ function handleTabChange(name) {
 
 <style lang="scss" scoped>
 .workflow-task {
-  /* 页签栏卡片化，与页面搜索/内容卡片视觉一致 */
   &__tabs {
     display: flex;
     flex: 1 1 auto;

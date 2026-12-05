@@ -103,7 +103,6 @@ const NOTICE_READ = 1;
 
 const queryFormRef = ref();
 
-// 分页表格数据管理
 const { loading, list, total, params, fetchData, handleQuery, handleResetQuery } = usePageTable({
   initialParams: {
     pageNum: 1,

@@ -70,7 +70,6 @@ defineOptions({
   name: "InstanceDetailDrawer",
 });
 
-// 实例状态展示映射（标签文案 + 标签色）
 const statusOptions = {
   running: { label: "运行中", tag: "primary" },
   finished: { label: "已完成", tag: "success" },
@@ -84,7 +83,6 @@ const diagramError = ref("");
 
 const detail = ref();
 
-// 流程图数据（详情抽屉"流程图"页签）
 const diagram = ref({
   bpmnXml: "",
   executedActivityIds: [],

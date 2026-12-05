@@ -54,11 +54,6 @@ defineOptions({
   name: "ApprovalFlowTimeline",
 });
 
-/**
- * 审批流程时间线（流程走向 + 审批记录融合）
- * 以设计环节为骨架按编排顺序展示，实际办理记录按 activityId 归位到环节：
- * 已办（办理人/意见/时间）、进行中（待认领或等待办理）、未到（运行中位于当前环节之后）、 未经过（网关分支跳过或流程结束仍未到达），驳回重办的多轮记录全部保留
- */
 const props = defineProps({
   /** 审批环节（按 BPMN 编排顺序，含分支未走节点） */
   stages: {
@@ -177,7 +172,6 @@ function describe(stage) {
     color: var(--el-text-color-secondary);
   }
 
-  /* 审批意见引用块：左侧色条 + 浅底，与时间/标题形成视觉分层 */
   &__comment {
     padding: 6px 10px;
     margin-top: 6px;

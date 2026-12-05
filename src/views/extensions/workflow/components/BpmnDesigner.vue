@@ -170,11 +170,8 @@ defineOptions({
   inheritAttrs: false,
 });
 
-/**
- * BPMN 流程设计器
- * bpmn-js 建模器 + 轻量属性面板（名称/表单标识/办理人/候选组/条件表达式），
- * 扩展 flowable 命名空间属性，保存时产出引擎可直接部署的 BPMN 2.0 XML
- */
+// BPMN 流程设计器
+// bpmn-js 建模器 + 轻量属性面板（名称/表单标识/办理人/候选组/条件表达式），扩展 flowable 命名空间属性，保存时产出引擎可直接部署的 BPMN 2.0 XML
 const props = defineProps({
   /** 设计器标题（工具栏展示） */
   title: {
@@ -188,9 +185,6 @@ const props = defineProps({
   },
 });
 
-/**
- * 保存时抛出当前画布的 BPMN XML
- */
 const emit = defineEmits(["save"]);
 
 const canvasRef = ref(null);
@@ -199,7 +193,6 @@ const modeler = shallowRef();
 // 脏标记：画布有未保存的修改（承载页据此拦截离开）
 const dirty = ref(false);
 
-// 当前选中元素（Shape/Connection 统称）
 const selectedElement = shallowRef(null);
 
 const isUserTask = computed(
@@ -229,7 +222,6 @@ const candidateGroupCodes = computed(() =>
     .map((code) => code.trim())
     .filter(Boolean),
 );
-// 角色编码选项（label 角色名 / value 角色编码）
 const roleCodeOptions = ref([]);
 // 发起表单选项（label 表单名 / value formKey，仅已发布 workflow 类型）
 const workflowFormOptions = ref([]);

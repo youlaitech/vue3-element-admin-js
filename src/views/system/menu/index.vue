@@ -600,7 +600,6 @@ const componentManual = ref(false);
 // 编辑前的组件值，历史数据可能已无对应文件，不做存在性校验
 const originalComponent = ref();
 const externalMode = ref("blank");
-// 高级设置折叠面板名称
 const ADVANCED_PANEL = "advanced";
 // 已展开的高级设置面板，默认展开
 const advancedPanels = ref([ADVANCED_PANEL]);
@@ -628,6 +627,7 @@ const { aiLoading, aiFilledTip, aiTip, handleAiFill, handleAiUndo, clearAiFill }
 });
 
 // 上级菜单选项，顶级节点下挂完整菜单树
+// AI 推断按钮的提示文案，未填名称时说明置灰原因
 const menuOptions = computed(() => [
   { value: "0", label: "顶级菜单", children: toMenuOptions(parentMenuTree.value) },
 ]);
@@ -795,7 +795,6 @@ const validateComponent = (_, value, callback) => {
     return;
   }
 
-  // 提示语随录入方式区分：手动输入时不说“选择”
   if (!value) {
     callback(new Error(componentManual.value ? "请输入页面路径" : "请选择页面"));
     return;

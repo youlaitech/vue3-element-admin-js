@@ -348,6 +348,7 @@ import {
 
 const userStore = useUserStore();
 
+// 加载前为空态，接口返回后整体替换；空态断言限定在此一处
 const userProfile = ref({});
 
 /**

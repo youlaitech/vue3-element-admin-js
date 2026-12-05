@@ -202,7 +202,6 @@ const { toggle: toggleFullscreen } = useFullscreen(tableWrapperRef);
 
 const queryFormRef = ref();
 
-// 分页表格数据管理
 const { loading, list, total, params, fetchData, handleQuery, handleResetQuery } = usePageTable({
   initialParams: {
     pageNum: 1,
@@ -263,10 +262,8 @@ watch(
   { immediate: true },
 );
 
-// 审批意见（通过/驳回共用）
 const comment = ref("");
 
-// AI 摘要与生成状态
 const aiSummary = ref("");
 const aiLoading = ref(false);
 

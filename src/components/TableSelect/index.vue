@@ -89,8 +89,8 @@
             </el-form-item>
           </template>
           <el-form-item>
-            <el-button type="primary" icon="search" @click="handleQuery">搜索</el-button>
-            <el-button icon="refresh" @click="handleReset">重置</el-button>
+            <el-button type="primary" :icon="Search" @click="handleQuery">搜索</el-button>
+            <el-button :icon="Refresh" @click="handleReset">重置</el-button>
           </el-form-item>
         </el-form>
         <!-- 列表 -->
@@ -142,7 +142,7 @@
 </template>
 
 <script setup>
-import { ArrowDown } from "@element-plus/icons-vue";
+import { ArrowDown, Refresh, Search } from "@element-plus/icons-vue";
 import { ref, reactive, computed } from "vue";
 import { useResizeObserver } from "@vueuse/core";
 
@@ -167,9 +167,7 @@ const props = defineProps({
   },
 });
 
-/**
- * 自定义事件
- */
+// 自定义事件
 const emit = defineEmits(["confirmClick"]);
 
 // 主键

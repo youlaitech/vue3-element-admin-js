@@ -36,14 +36,8 @@
 import "@wangeditor-next/editor/dist/css/style.css";
 import { Toolbar, Editor } from "@wangeditor-next/editor-for-vue";
 
-// 文件上传 API
 import FileAPI from "@/api/file";
 
-// 上传图片回调函数类型
-
-/**
- * wangEditor 富文本编辑器
- */
 defineProps({
   height: {
     type: String,

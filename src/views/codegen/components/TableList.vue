@@ -93,7 +93,6 @@ const emit = defineEmits(["generate", "reset-config"]);
 const queryFormRef = ref();
 
 // ── 分页表格状态 ────────────────────────────────────────────
-// 分页表格数据管理
 const { loading, list, total, params, fetchData, handleQuery, handleResetQuery } = usePageTable({
   initialParams: {
     pageNum: 1,

@@ -15,9 +15,6 @@ defineProps({
   isActive: { type: Boolean, required: true },
 });
 
-/**
- * 点击时上抛折叠切换
- */
 const emit = defineEmits(["toggleClick"]);
 const settingsStore = useSettingsStore();
 const layout = computed(() => settingsStore.layout);

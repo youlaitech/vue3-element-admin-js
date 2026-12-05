@@ -68,9 +68,6 @@ const props = defineProps({
   },
 });
 
-/**
- * 表单校验通过后上抛提交数据
- */
 const emit = defineEmits(["submit"]);
 
 const formApi = ref();

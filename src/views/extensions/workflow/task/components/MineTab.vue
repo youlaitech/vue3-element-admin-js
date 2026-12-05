@@ -136,14 +136,12 @@ const { toggle: toggleFullscreen } = useFullscreen(tableWrapperRef);
 
 const queryFormRef = ref();
 
-// 实例状态展示映射（标签文案 + 标签色）
 const statusOptions = {
   running: { label: "运行中", tag: "primary" },
   finished: { label: "已完成", tag: "success" },
   terminated: { label: "已终止", tag: "danger" },
 };
 
-// 分页表格数据管理
 const { loading, list, total, params, fetchData, handleQuery, handleResetQuery } = usePageTable({
   initialParams: {
     pageNum: 1,

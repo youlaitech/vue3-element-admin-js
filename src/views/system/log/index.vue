@@ -156,7 +156,6 @@ const queryFormRef = ref();
 // 日志状态：1=成功，0=失败
 const LOG_STATUS_SUCCESS = 1;
 
-// 分页表格数据管理
 const { loading, list, total, params, fetchData, handleQuery, handleResetQuery } = usePageTable({
   initialParams: {
     pageNum: 1,

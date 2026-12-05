@@ -16,9 +16,6 @@
 </template>
 
 <script setup>
-/**
- * 分页组件：数据总条数、每页条数与布局
- */
 const props = defineProps({
   /** 数据总条数 */
   total: {
@@ -49,21 +46,12 @@ const props = defineProps({
   },
 });
 
-/**
- * 页码或每页条数变化时回传
- */
 const emit = defineEmits(["pagination"]);
-/**
- * 当前页码，双向绑定到父组件的 page
- */
 const currentPage = defineModel("page", {
   type: Number,
   default: 1,
 });
 
-/**
- * 每页条数，双向绑定到父组件的 limit
- */
 const pageSize = defineModel("limit", {
   type: Number,
   default: 10,

@@ -10,9 +10,6 @@ defineOptions({
   inheritAttrs: false,
 });
 
-/**
- * BPMN 流程图与节点高亮数据
- */
 const props = defineProps({
   /** BPMN 2.0 XML */
   xml: {

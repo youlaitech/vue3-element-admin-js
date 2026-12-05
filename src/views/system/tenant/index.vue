@@ -101,7 +101,7 @@
                   type="primary"
                   size="small"
                   link
-                  icon="menu"
+                  :icon="Menu"
                   title="更换租户套餐（将影响可用功能）"
                   @click="openTenantPlanDialog(scope.row)"
                 >
@@ -118,7 +118,7 @@
                   type="primary"
                   size="small"
                   link
-                  icon="setting"
+                  :icon="Setting"
                   :disabled="!scope.row.planId"
                   title="在当前套餐范围内配置租户可用功能"
                   @click="openTenantCustomizeDialog(scope.row)"
@@ -354,7 +354,7 @@
 
 <script setup>
 import { ElMessage, ElMessageBox, ElTree } from "element-plus";
-import { FullScreen, Refresh } from "@element-plus/icons-vue";
+import { FullScreen, Menu, Refresh, Setting } from "@element-plus/icons-vue";
 
 import TenantAPI from "@/api/system/tenant";
 import TenantPlanAPI from "@/api/system/tenant-plan";
@@ -376,7 +376,6 @@ const queryFormRef = ref();
 const tenantFormRef = ref();
 const menuTreeRef = ref();
 
-// 分页表格数据管理
 const { loading, list, total, params, fetchData, handleQuery, handleResetQuery } = usePageTable({
   initialParams: {
     pageNum: 1,
@@ -476,7 +475,6 @@ const originalEnabledMenuIds = ref([]);
 // 当前可见菜单的默认展开节点（顶级节点全部展开）
 const menuExpandedKeys = computed(() => menuPermOptions.value.map((item) => item.value));
 
-// el-tree 节点属性映射
 const menuTreeProps = {
   children: "children",
   label: "label",

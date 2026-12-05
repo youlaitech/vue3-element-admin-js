@@ -61,20 +61,14 @@ const emit = defineEmits(["switch"]);
 const userStore = useUserStore();
 const route = useRoute();
 
-// 二维码画布元素引用，renderQrCode 把 ticket 绘进它
 const canvasRef = ref();
-// 当前界面状态，驱动模板中遮罩层的显隐
 const state = ref("loading");
-// 扫码用户脱敏昵称与头像，scanned 状态展示
 const nickname = ref("");
 const avatar = ref("");
 
-// 当前票据，轮询与登录换令牌都依赖它
 let ticket = "";
-// 轮询定时器句柄，组件卸载或停止轮询时清空
 let pollTimer = null;
 
-// 轮询间隔（毫秒）
 const QR_POLL_INTERVAL = 2000;
 
 /**
