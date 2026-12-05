@@ -159,9 +159,7 @@ import Codemirror from "codemirror-editor-vue3";
 import GeneratorAPI from "@/api/codegen";
 import { getFileIcon } from "../utils/tree-builder";
 
-/**
- * 代码预览步骤
- */
+// 代码预览步骤
 const props = defineProps({
   genConfigFormData: {
     type: Object,
@@ -197,9 +195,7 @@ const props = defineProps({
   },
 });
 
-/**
- * 上抛预览范围变化与文件点击
- */
+// 上抛预览范围变化与文件点击
 const emit = defineEmits(["update:previewScope", "update:previewTypes", "file-click", "copy"]);
 
 const cmRef = ref();

@@ -57,7 +57,7 @@ onMounted(() => {
   loadXml();
 });
 
-// 菜单 keep_alive=1 缓存页面，换模型再次进入需按 modelId 重载画布；
+// 菜单 keep_alive=1 缓存页面，换模型再次进入需按 modelId 重载画布，
 // 离开页面时 query 置空，跳过重载避免缓存页误报"缺少模型 ID 参数"
 watch(modelId, (val) => {
   if (val) loadXml();

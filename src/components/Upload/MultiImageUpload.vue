@@ -58,9 +58,7 @@ import { Delete, Plus, ZoomIn } from "@element-plus/icons-vue";
 import FileAPI from "@/api/file";
 import { useUploadQueue } from "./useUploadQueue";
 
-/**
- * 多图上传：图片卡片列表与预览
- */
+// 多图上传：图片卡片列表与预览
 const props = defineProps({
   /** 请求携带的额外参数 */
   data: {

@@ -142,9 +142,8 @@ import {
   SetUp,
 } from "@element-plus/icons-vue";
 const modelValue = defineModel({ type: Boolean, required: true });
-/**
- * 写入本地弹窗：选择目录并落盘
- */
+
+// 写入本地弹窗：选择目录并落盘
 const props = defineProps({
   supportsFSAccess: { type: Boolean, default: false },
   frontendDirPath: { type: String, default: "" },
@@ -156,9 +155,7 @@ const props = defineProps({
   canWriteToLocal: { type: Boolean, default: false },
 });
 
-/**
- * 上抛写入范围、覆盖模式与目录选择
- */
+// 上抛写入范围、覆盖模式与目录选择
 const emit = defineEmits([
   "update:writeScope",
   "update:overwriteMode",
