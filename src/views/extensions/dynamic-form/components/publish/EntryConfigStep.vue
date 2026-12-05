@@ -132,9 +132,7 @@ defineOptions({
   name: "FormPublishEntryConfigStep",
 });
 
-/**
- * 入口配置（向导第②步；数据由容器持有，校验经 expose 供容器保存前调用）
- */
+// 入口配置（向导第②步，数据由容器持有，校验经 expose 供容器保存前调用）
 const props = defineProps({
   /** 是否展示菜单入口配置块 */
   showMenu: {

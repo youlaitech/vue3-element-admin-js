@@ -368,7 +368,9 @@ const pvGrowthText = computed(() => {
 const uvIsUp = computed(() => (visitSummary.value.uvGrowthRate ?? 0) > 0);
 const pvIsUp = computed(() => (visitSummary.value.pvGrowthRate ?? 0) > 0);
 
-/** 千分位格式化，空值显示占位符 */
+/**
+ * 千分位格式化，空值显示占位符
+ */
 const fmt = (n) => (n == null ? "--" : n.toLocaleString("en-US"));
 
 const userSummary = ref(null);

@@ -192,9 +192,7 @@ defineOptions({
   name: "WorkflowTodoTab",
 });
 
-/**
- * 待办数量回传（驱动审批中心页签角标）
- */
+// 待办数量回传（驱动审批中心页签角标）
 const emit = defineEmits(["totalChange"]);
 
 const tableWrapperRef = ref(null);

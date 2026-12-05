@@ -42,7 +42,7 @@ const doneTabRef = ref();
 const mineTabRef = ref();
 /**
  * 页签切换刷新对应列表
- * lazy 页签首次激活时 ref 尚未就绪，由子组件 onMounted 自行首查，此处跳过不重复请求；
+ * lazy 页签首次激活时 ref 尚未就绪，由子组件 onMounted 自行首查，此处跳过不重复请求，
  * 再次切换时调用子组件刷新，保证办理/发起后切回页签即见最新数据
  */
 function handleTabChange(name) {

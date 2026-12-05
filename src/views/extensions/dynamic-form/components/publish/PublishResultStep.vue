@@ -53,9 +53,7 @@ defineOptions({
   name: "FormPublishResultStep",
 });
 
-/**
- * 发布完成汇总（向导第③步：菜单位置、可见角色、分享二维码与链接）
- */
+// 发布完成汇总（向导第③步：菜单位置、可见角色、分享二维码与链接）
 const props = defineProps({
   /** 是否展示菜单入口汇总 */
   showMenu: {

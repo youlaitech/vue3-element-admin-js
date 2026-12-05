@@ -53,9 +53,7 @@ import { onBeforeUnmount, onMounted, ref } from "vue";
 // 界面状态机：loading(生成中) → waiting(待扫码) → scanned(已扫码待确认)
 // → done(已登录) / expired(过期或已使用) / canceled(APP 取消)
 
-/**
- * 切换登录方式
- */
+// 切换登录方式
 const emit = defineEmits(["switch"]);
 
 const userStore = useUserStore();

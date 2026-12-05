@@ -23,9 +23,7 @@
 import { Search } from "@element-plus/icons-vue";
 import DeptAPI from "@/api/system/dept";
 
-/**
- * 用户部门树：按部门筛选用户
- */
+// 用户部门树：按部门筛选用户
 const props = defineProps({
   modelValue: {
     type: [String, Number],

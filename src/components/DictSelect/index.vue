@@ -45,9 +45,7 @@ defineOptions({
   name: "DictSelect",
 });
 
-/**
- * 字典下拉选择：按字典类型加载选项
- */
+// 字典下拉选择：按字典类型加载选项
 const props = defineProps({
   /** 字典编码 */
   code: {
@@ -101,7 +99,7 @@ const selectedMulti = computed({
   },
 });
 
-// 空编码跳过：设计器画布上未配置字典编码时不发无效请求；
+// 空编码跳过：设计器画布上未配置字典编码时不发无效请求
 // watch 而非 onMounted：设计器右侧面板修改编码后画布即时刷新选项
 watch(
   () => props.code,

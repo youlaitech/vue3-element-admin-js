@@ -50,9 +50,7 @@ echarts.use([
   VisualMapComponent,
   GeoComponent,
 ]);
-/**
- * ECharts 图表容器：按配置渲染并自适应尺寸
- */
+// ECharts 图表容器：按配置渲染并自适应尺寸
 const props = defineProps({
   options: {
     type: Object,

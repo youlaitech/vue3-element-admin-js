@@ -87,9 +87,7 @@ defineOptions({
   name: "FormPublishDialog",
 });
 
-/**
- * 发布/入口管理三步向导容器
- */
+// 发布/入口管理三步向导容器
 const props = defineProps({
   /** 表单 ID */
   formId: {

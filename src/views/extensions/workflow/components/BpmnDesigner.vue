@@ -242,7 +242,7 @@ function updateProperty(property, value) {
   modeling.updateProperties(element, {
     [property]: value.trim() === "" ? undefined : value,
   });
-  // bpmn-js 原地修改 businessObject，shallowRef 感知不到深值变更；
+  // bpmn-js 原地修改 businessObject，shallowRef 感知不到深值变更，
   // 手动触发依赖刷新，否则受控控件（表单下拉/办理人输入等）选中值不回显
   triggerRef(selectedElement);
 }
