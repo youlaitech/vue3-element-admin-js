@@ -601,7 +601,7 @@ async function handleRoleClick(row) {
 
 /**
  * 勾选或取消权限节点
- * 父子联动时向下级联并回填父级，节点独立时只作用于当前节点
+ * 父子联动时勾选向下级联并回填父级，取消时回收无勾选后代的父级
  *
  * @param nodeId 权限节点 ID
  * @param checked 是否勾选
@@ -623,6 +623,16 @@ function handleNodeCheck(nodeId, checked) {
     [...family, ...(ancestorsById.get(nodeId) ?? [])].forEach((id) => checkedIds.value.add(id));
   } else {
     family.forEach((id) => checkedIds.value.delete(id));
+    (ancestorsById.get(nodeId) ?? []).forEach((id) => {
+      const descendants = descendantIdsById.get(id) ?? [];
+      if (
+        !descendants.some(
+          (descendantId) => descendantId !== id && checkedIds.value.has(descendantId),
+        )
+      ) {
+        checkedIds.value.delete(id);
+      }
+    });
   }
 }
 
