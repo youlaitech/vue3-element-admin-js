@@ -201,9 +201,11 @@ const isUserTask = computed(
 const isSequenceFlow = computed(
   () => !!selectedElement.value && is(selectedElement.value, "bpmn:SequenceFlow"),
 );
-// 仅开始节点可绑定表单（后端只读开始节点 formKey 渲染发起表单，审批展示复用同一份数据）
+// 发起表单可绑定在开始节点或发起人任务节点（后端先读开始节点，再回退首个用户任务）
 const isFormBindable = computed(
-  () => !!selectedElement.value && is(selectedElement.value, "bpmn:StartEvent"),
+  () =>
+    !!selectedElement.value &&
+    (is(selectedElement.value, "bpmn:StartEvent") || is(selectedElement.value, "bpmn:UserTask")),
 );
 
 const selectedName = computed(() => selectedElement.value?.businessObject?.name ?? "");
