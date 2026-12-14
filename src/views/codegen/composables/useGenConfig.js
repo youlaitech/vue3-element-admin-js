@@ -9,7 +9,7 @@ import { FormTypeEnum, QueryTypeEnum } from "@/enums/codegen";
 export function useGenConfig() {
   const genConfigFormData = ref({
     fieldConfigs: [],
-    pageType: "classic",
+    pageType: "crud",
   });
   const genConfigFormRules = {
     tableName: [{ required: true, message: "请输入表名", trigger: "blur" }],
@@ -60,7 +60,7 @@ export function useGenConfig() {
    */
   function applyDefaults(config) {
     if (!config.pageType) {
-      config.pageType = "classic";
+      config.pageType = "crud";
     }
     return config;
   }
