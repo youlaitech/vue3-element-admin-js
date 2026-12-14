@@ -20,7 +20,7 @@
 
 <div align="center">
 
-[🖥️ Live Preview](http://vue3.youlai.tech) | [📖 Documentation](https://www.youlai.tech/vue3-element-admin) | [💬 中文](README.md)
+[🖥️ Live Preview](https://admin.youlai.tech/element-js/) | [📖 Documentation](https://www.youlai.tech/docs/web/vue3-element-admin/) | [💬 中文](README.md)
 
 </div>
 
