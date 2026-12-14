@@ -45,6 +45,8 @@ const keywords = ref("");
 const members = ref([]);
 const memberDialogVisible = ref(false);
 const memberDialogTitle = ref("");
+// 当前列表页路径，跳转编辑页时作为 query.activeMenu 传给侧边栏高亮
+const route = useRoute();
 /**
  * 加载成员列表
  */
@@ -60,7 +62,12 @@ onMounted(loadMembers);
  * 跳转独立编辑页，用路由参数携带要编辑的记录 ID
  */
 function handleEditClick(row) {
-  router.push({ name: "RouteExampleEdit", params: { id: row.id } });
+  router.push({
+    name: "RouteExampleEdit",
+    params: { id: row.id },
+    // 携带来源菜单路径：编辑页停留期间侧边栏高亮本列表菜单，刷新/分享链接后仍然生效
+    query: { activeMenu: route.path },
+  });
 }
 
 /**
