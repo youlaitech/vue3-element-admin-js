@@ -11,7 +11,7 @@
         <el-table-column prop="post" label="岗位" />
         <el-table-column label="操作" width="200" align="center">
           <template #default="scope">
-            <el-button type="primary" link @click="handleEditClick(scope.row)">编辑</el-button>
+            <el-button type="primary" link @click="handleEdit(scope.row)">编辑</el-button>
             <el-button type="warning" link @click="handleDialog(scope.row)">弹窗查看</el-button>
           </template>
         </el-table-column>
@@ -36,7 +36,6 @@
 <script setup>
 import router from "@/router";
 import { listMembers } from "./data";
-
 defineOptions({
   name: "RouteNavigate",
 });
@@ -61,15 +60,14 @@ onMounted(loadMembers);
 /**
  * 跳转独立编辑页，用路由参数携带要编辑的记录 ID
  */
-function handleEditClick(row) {
-  router.push({
+function handleEdit(row) {
+  void router.push({
     name: "RouteExampleEdit",
     params: { id: row.id },
     // 携带来源菜单路径：编辑页停留期间侧边栏高亮本列表菜单，刷新/分享链接后仍然生效
     query: { activeMenu: route.path },
   });
 }
-
 /**
  * 打开成员详情弹窗
  */
@@ -78,3 +76,5 @@ function handleDialog(row) {
   memberDialogVisible.value = true;
 }
 </script>
+
+<style lang="scss" scoped></style>

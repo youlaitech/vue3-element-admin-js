@@ -87,7 +87,6 @@ import {
   VxeModal,
   VxeSelect,
 } from "vxe-pc-ui";
-
 defineOptions({
   name: "VxeTable",
   components: {
@@ -100,9 +99,7 @@ defineOptions({
     VxeSelect,
   },
 });
-
 configureVxeUI();
-
 onMounted(() => {
   // 模拟异步加载数据
   setTimeout(() => {
@@ -118,7 +115,6 @@ onMounted(() => {
     }
   }, 500);
 });
-
 // #region vxe-grid
 const xGridDom = useTemplateRef("xGridDom");
 const xGridOpt = reactive({
@@ -145,7 +141,7 @@ const xGridOpt = reactive({
         titlePrefix: {
           useHTML: true,
           content:
-            '点击链接 <a class="link" href="https://vxetable.cn" target="_blank">vxe-table官网</a>',
+            '点击链接 <a class="link" href="https://vxetable.cn" target="_blank" rel="noopener noreferrer">vxe-table官网</a>',
           icon: "vxe-icon-question-circle-fill",
         },
         // 项渲染器配置项
@@ -568,7 +564,6 @@ const xGridOpt = reactive({
   },
 });
 // #endregion
-
 // #region vxe-form
 const xFormDom = useTemplateRef("xFormDom");
 const xFormOpt = reactive({
@@ -637,7 +632,6 @@ const xFormOpt = reactive({
   },
 });
 // #endregion
-
 // #region vxe-modal
 const xModalDom = useTemplateRef("xModalDom");
 const xModalOpt = reactive({
@@ -666,8 +660,8 @@ const xModalEvent = {
   hide: () => {
     const $form = xFormDom.value;
     if ($form) {
-      $form.reset();
-      $form.clearValidate();
+      void $form.reset();
+      void $form.clearValidate();
       // 重置自定义表单项
       $form.getItems().forEach((item) => {
         if (item.slots?.default) {
@@ -681,7 +675,6 @@ const xModalEvent = {
   },
 };
 // #endregion
-
 const crudStore = {
   /** 表单类型，true 表示修改，false 表示新增 */
   isUpdate: true,
@@ -727,7 +720,7 @@ const crudStore = {
       crudStore.isUpdate = false;
       xModalOpt.title = "新增用户";
     }
-    xModalDom.value?.open();
+    void xModalDom.value?.open();
   },
   /**
    * 确定并保存
@@ -735,17 +728,17 @@ const crudStore = {
   onSubmitForm: () => {
     if (xModalOpt.loading) return;
     // 表单校验
-    xFormDom.value?.validate((errMap) => {
+    void xFormDom.value?.validate((errMap) => {
       if (errMap) return;
       xModalOpt.loading = true;
       const callback = () => {
         xModalOpt.loading = false;
-        xModalDom.value?.close();
-        VxeUI.modal.message({ status: "success", content: "操作成功" });
+        void xModalDom.value?.close();
+        void VxeUI.modal.message({ status: "success", content: "操作成功" });
         if (!crudStore.isUpdate) {
           crudStore.afterInsert();
         }
-        crudStore.commitQuery();
+        void crudStore.commitQuery();
       };
       // 模拟异步操作
       callback();
@@ -760,7 +753,7 @@ const crudStore = {
       // 获取当前已选中的行数据
       const selected = xGridDom.value?.getCheckboxRecords();
       if (!selected || selected.length === 0) {
-        VxeUI.modal.message({
+        void VxeUI.modal.message({
           content: "请至少选择一条数据",
           status: "warning",
         });
@@ -770,13 +763,13 @@ const crudStore = {
     } else {
       ids = [row.id];
     }
-    VxeUI.modal.confirm("确定要删除吗？").then((type) => {
+    void VxeUI.modal.confirm("确定要删除吗？").then((type) => {
       if (type === "confirm") {
         const callback = () => {
           // 执行删除操作
-          VxeUI.modal.message({ status: "success", content: `已删除 ${ids.length} 条数据` });
+          void VxeUI.modal.message({ status: "success", content: `已删除 ${ids.length} 条数据` });
           crudStore.afterDelete();
-          crudStore.commitQuery();
+          void crudStore.commitQuery();
         };
         // 模拟异步操作
         callback();
@@ -919,3 +912,5 @@ const crudStore = {
   }
 }
 </style>
+
+<style lang="scss" scoped></style>

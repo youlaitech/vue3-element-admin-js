@@ -6,6 +6,7 @@
       :class="{
         'is-collapsed': !isSidebarOpen,
         'is-secondary-collapsed': !secondaryExpanded,
+        'is-secondary-hidden': !showSideMenu,
       }"
     >
       <div class="layout-double__primary">
@@ -36,7 +37,11 @@
         </button>
       </div>
 
-      <div class="layout-double__secondary" :class="{ 'is-collapsed': !secondaryExpanded }">
+      <div
+        v-if="showSideMenu"
+        class="layout-double__secondary"
+        :class="{ 'is-collapsed': !secondaryExpanded }"
+      >
         <div v-if="showLogo" class="layout-double__title">
           {{ appConfig.title }}
         </div>
@@ -56,6 +61,7 @@
       :class="{
         'is-collapsed': !isSidebarOpen,
         'is-secondary-collapsed': !secondaryExpanded,
+        'is-secondary-hidden': !showSideMenu,
         'is-fullscreen': appStore.contentFullscreen,
       }"
     >
@@ -70,14 +76,11 @@
 import { useLayout } from "../composables/useLayout";
 import { useMixMenu } from "../composables/useMixMenu";
 import { useAppStore } from "@/stores";
-import { translateRouteTitle } from "@/lang/utils";
-import BaseLayout from "../BaseLayout.vue";
-import { appConfig } from "@/settings";
-
 const appStore = useAppStore();
 const { showTagsView, showLogo, isSidebarOpen, toggleSidebar } = useLayout();
 const secondaryExpanded = computed(() => appStore.secondarySidebar?.opened ?? true);
-const { topMenuItems, activeTopMenuPath, sideMenuRoutes, handleTopMenuSelect } = useMixMenu();
+const { topMenuItems, showSideMenu, activeTopMenuPath, sideMenuRoutes, handleTopMenuSelect } =
+  useMixMenu();
 </script>
 
 <style lang="scss" scoped>
@@ -131,6 +134,14 @@ $double-sidebar-width: $sidebar-primary-width + $sidebar-secondary-width;
 
   &.is-collapsed.is-secondary-collapsed {
     width: $sidebar-width-collapsed * 2;
+  }
+
+  &.is-secondary-hidden {
+    width: $sidebar-primary-width;
+
+    &.is-collapsed {
+      width: $sidebar-width-collapsed;
+    }
   }
 
   &__primary {
@@ -326,6 +337,14 @@ $double-sidebar-width: $sidebar-primary-width + $sidebar-secondary-width;
     }
   }
 
+  &.is-secondary-hidden {
+    margin-left: $sidebar-primary-width;
+
+    &.is-collapsed {
+      margin-left: $sidebar-width-collapsed;
+    }
+  }
+
   &.is-fullscreen {
     margin-left: 0 !important;
   }
@@ -337,11 +356,19 @@ $double-sidebar-width: $sidebar-primary-width + $sidebar-secondary-width;
     transition:
       transform 0.28s,
       width 0s;
+
+    &.is-secondary-hidden {
+      width: $sidebar-primary-width;
+    }
   }
 
   &.is-sidebar-collapsed {
     .layout-double {
       transform: translateX(-$double-sidebar-width);
+
+      &.is-secondary-hidden {
+        transform: translateX(-$sidebar-primary-width);
+      }
     }
   }
 

@@ -15,12 +15,7 @@
                 <el-icon><Search /></el-icon>
               </template>
             </el-input>
-            <el-button
-              v-hasPerm="['sys:dict:create']"
-              type="primary"
-              plain
-              @click="handleCreateClick()"
-            >
+            <el-button v-hasPerm="['sys:dict:create']" type="primary" plain @click="handleCreate()">
               <el-icon><Plus /></el-icon>
               新增
             </el-button>
@@ -32,7 +27,7 @@
               :key="row.id"
               class="aside-list__item"
               :class="{ 'is-active': row.dictCode === currentType?.dictCode }"
-              @click="handleTypeClick(row)"
+              @click="handleSelectType(row)"
             >
               <div class="aside-list__info">
                 <span class="aside-list__label" :title="row.name">
@@ -49,7 +44,7 @@
                   v-hasPerm="['sys:dict:update']"
                   link
                   class="is-edit"
-                  @click.stop="handleEditClick(row.id)"
+                  @click.stop="handleEdit(row.id)"
                 >
                   <el-icon><Edit /></el-icon>
                 </el-button>
@@ -71,16 +66,14 @@
             />
           </el-scrollbar>
 
-          <div class="dict-page__footer">
-            <span class="dict-page__footer-total">共 {{ total }} 个</span>
-            <el-pagination
+          <div class="aside-list__footer">
+            <span class="aside-list__total">共 {{ total }} 个</span>
+            <Pagination
               v-model:current-page="params.pageNum"
-              :page-size="params.pageSize"
+              v-model:page-size="params.pageSize"
+              compact
               :total="total"
-              layout="prev, pager, next"
-              size="small"
-              background
-              @current-change="fetchData()"
+              @change="fetchData()"
             />
           </div>
         </div>
@@ -139,8 +132,8 @@
 
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" @click="handleSubmit">确 定</el-button>
-          <el-button @click="closeDialog">取 消</el-button>
+          <el-button type="primary" :loading="isSaving" @click="handleSubmit">确定</el-button>
+          <el-button @click="closeDialog">取消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -148,27 +141,24 @@
 </template>
 
 <script setup>
-import { ElMessage, ElMessageBox } from "element-plus";
-import { ArrowLeft, ArrowRight, Delete, Edit, Plus, Search } from "@element-plus/icons-vue";
-
 import DictAPI from "@/api/system/dict";
 import { usePageTable } from "@/composables";
 import { CommonStatus } from "@/enums";
-import DictItemPanel from "./components/DictItemPanel.vue";
-
 defineOptions({
   name: "Dict",
   inheritAttrs: false,
 });
-
 const sidebarCollapsed = ref(false);
-
 const dictFormRef = ref();
-
 // 当前选中的字典类型，右侧字典项据此联动
 const currentType = ref();
-
-const { loading, list, total, params, fetchData } = usePageTable({
+const {
+  loading,
+  list,
+  total,
+  params,
+  fetchData: fetchPage,
+} = usePageTable({
   initialParams: {
     pageNum: 1,
     pageSize: 20,
@@ -176,60 +166,46 @@ const { loading, list, total, params, fetchData } = usePageTable({
   },
   request: DictAPI.getPage,
 });
-
 /**
  * 拉取字典类型并保持右侧选中项有效
  *
  * @param preferDictCode 优先选中的字典编码，缺省沿用当前选中项
  */
-async function fetchTypes(preferDictCode) {
-  await fetchData();
-
+async function fetchData(preferDictCode) {
+  await fetchPage();
   const target = preferDictCode ?? currentType.value?.dictCode;
   currentType.value = list.value.find((row) => row.dictCode === target) ?? list.value[0];
 }
-
 /**
  * 按关键字查询字典类型
  */
 function handleQuery() {
   params.pageNum = 1;
-  fetchTypes();
+  void fetchData();
 }
-
 // 输入即筛
 const handleSearchInput = useDebounceFn(handleQuery, 300);
-
-function handlePageChange() {
-  fetchTypes();
-}
-
 /**
  * 选中字典类型，右侧字典项面板随之切换
  *
  * @param row 字典类型行
  */
-function handleTypeClick(row) {
+function handleSelectType(row) {
   if (row.dictCode === currentType.value?.dictCode) return;
   currentType.value = row;
 }
-
 const dialogState = reactive({
   title: "",
   visible: false,
 });
-
 const initialFormData = {
   status: CommonStatus.ENABLED,
 };
-
 const formData = reactive({ ...initialFormData });
-
 const rules = {
   name: [{ required: true, message: "请输入字典名称", trigger: "blur" }],
   dictCode: [{ required: true, message: "请输入字典编码", trigger: "blur" }],
 };
-
 /**
  * 重置表单数据和验证状态
  */
@@ -241,14 +217,12 @@ function resetForm() {
   });
   Object.assign(formData, initialFormData);
 }
-
 /**
  * 打开字典表单弹窗
  */
 function openDialog() {
   dialogState.visible = true;
 }
-
 /**
  * 关闭字典表单弹窗并清理临时状态
  */
@@ -256,22 +230,20 @@ function closeDialog() {
   dialogState.visible = false;
   resetForm();
 }
-
 /**
  * 打开新增字典弹窗
  */
-function handleCreateClick() {
+function handleCreate() {
   resetForm();
   dialogState.title = "新增字典";
   openDialog();
 }
-
 /**
  * 打开编辑字典弹窗并回填数据
  *
  * @param id 字典 ID
  */
-async function handleEditClick(id) {
+async function handleEdit(id) {
   if (!id) return;
   resetForm();
   dialogState.title = "修改字典";
@@ -279,19 +251,16 @@ async function handleEditClick(id) {
   Object.assign(formData, data);
   openDialog();
 }
-
+const isSaving = ref(false);
 /**
  * 校验并提交字典表单
  */
 async function handleSubmit() {
-  const valid = await dictFormRef.value?.validate().then(
-    () => true,
-    () => false,
-  );
-  if (!valid) return;
-
-  loading.value = true;
+  if (isSaving.value) return;
+  isSaving.value = true;
   try {
+    const valid = await dictFormRef.value?.validate().catch(() => false);
+    if (!valid) return;
     const id = formData.id;
     if (id) {
       await DictAPI.update(id, formData);
@@ -301,12 +270,11 @@ async function handleSubmit() {
       ElMessage.success("新增成功");
     }
     closeDialog();
-    fetchTypes(formData.dictCode);
+    void fetchData(formData.dictCode);
   } finally {
-    loading.value = false;
+    isSaving.value = false;
   }
 }
-
 /**
  * 删除单个字典，删除后右侧联动到剩余的字典类型
  *
@@ -314,7 +282,6 @@ async function handleSubmit() {
  */
 async function handleDelete(id) {
   if (!id) return;
-
   try {
     await ElMessageBox.confirm("确认删除该字典及其字典数据吗?", "警告", {
       confirmButtonText: "确定",
@@ -325,37 +292,22 @@ async function handleDelete(id) {
     ElMessage.info("已取消删除");
     return;
   }
-
   loading.value = true;
   try {
     await DictAPI.deleteByIds(id);
     ElMessage.success("删除成功");
-    fetchTypes();
+    void fetchData();
   } finally {
     loading.value = false;
   }
 }
-
 onMounted(() => {
-  fetchTypes();
+  void fetchData();
 });
 </script>
 
 <style lang="scss" scoped>
 .dict-page {
   --page-aside-width: 320px;
-
-  &__footer {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    justify-content: space-between;
-    padding-top: 8px;
-  }
-
-  &__footer-total {
-    font-size: 12px;
-    color: var(--el-text-color-secondary);
-  }
 }
 </style>

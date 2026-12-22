@@ -135,39 +135,28 @@
 </template>
 
 <script setup>
-import { ArrowDown, Refresh } from "@element-plus/icons-vue";
 import { useRoute, useRouter } from "vue-router";
 import { resolve } from "path-browserify";
 import { TagsViewStyle } from "@/enums";
-import { translateRouteTitle } from "@/lang/utils";
 import { useAppStore, usePermissionStore, useSettingsStore, useTagsViewStore } from "@/stores";
 import { isExternal } from "@/utils";
-import { resolveEpIcon } from "@/utils/ep-icons";
-
 const router = useRouter();
 const route = useRoute();
-
 const appStore = useAppStore();
 const permissionStore = usePermissionStore();
 const settingsStore = useSettingsStore();
 const tagsViewStore = useTagsViewStore();
-
 const { visitedViews } = storeToRefs(tagsViewStore);
-
 const selectedTag = ref(null);
-
 const contextMenu = reactive({
   visible: false,
   x: 0,
   y: 0,
 });
-
 const scrollbarRef = ref();
-
 const currentTag = computed(() => {
   return visitedViews.value.find((tag) => tagsViewStore.isActive(tag)) || null;
 });
-
 const tabsStyleClass = computed(() => {
   switch (settingsStore.tagsViewStyle) {
     case TagsViewStyle.CARD:
@@ -177,39 +166,32 @@ const tabsStyleClass = computed(() => {
       return "layout-tabs--line";
   }
 });
-
 /**
  * 判断是否是 Element Plus 图标
  */
 const isEpIcon = (icon) => icon.startsWith("el-icon");
-
 /**
  * 把 el-icon-xxx 转成图标组件名
  */
 const toEpIconName = (icon) =>
   icon.replace("el-icon-", "").replace(/(^|-)\w/g, (s) => s.slice(-1).toUpperCase());
-
 const contextMenuStyle = computed(() => {
   const menuWidth = 160;
   const menuHeight = 220;
   const padding = 8;
-
   let x = contextMenu.x;
   let y = contextMenu.y;
-
   if (x + menuWidth > window.innerWidth) {
     x = window.innerWidth - menuWidth - padding;
   }
   if (y + menuHeight > window.innerHeight) {
     y = window.innerHeight - menuHeight - padding;
   }
-
   return {
     left: `${Math.max(padding, x)}px`,
     top: `${Math.max(padding, y)}px`,
   };
 });
-
 /**
  * 处理页签操作命令：刷新、关闭等
  */
@@ -235,7 +217,6 @@ const handleActionCommand = (command) => {
       break;
   }
 };
-
 const routePathMap = computed(() => {
   const map = new Map();
   visitedViews.value.forEach((tag) => {
@@ -243,7 +224,6 @@ const routePathMap = computed(() => {
   });
   return map;
 });
-
 const isFirstView = computed(() => {
   if (!selectedTag.value) return false;
   return (
@@ -251,25 +231,21 @@ const isFirstView = computed(() => {
     selectedTag.value.fullPath === visitedViews.value[1]?.fullPath
   );
 });
-
 const isLastView = computed(() => {
   if (!selectedTag.value) return false;
   return selectedTag.value.fullPath === visitedViews.value[visitedViews.value.length - 1]?.fullPath;
 });
-
 /**
  * 从路由表里提取固定页签
  */
 const extractAffixTags = (routes, basePath = "/") => {
   const affixTags = [];
-
   /**
    * 递归遍历路由表
    */
   const traverse = (routeList, currentBasePath) => {
     routeList.forEach((route) => {
       const fullPath = resolve(currentBasePath, route.path);
-
       if (route.meta?.affix) {
         affixTags.push({
           path: fullPath,
@@ -281,37 +257,31 @@ const extractAffixTags = (routes, basePath = "/") => {
           keepAlive: route.meta.keepAlive || false,
         });
       }
-
       if (route.children?.length) {
         traverse(route.children, fullPath);
       }
     });
   };
-
   traverse(routes, basePath);
   return affixTags;
 };
-
 /**
  * 初始化固定页签
  */
 const initAffixTags = () => {
   const affixTags = extractAffixTags(permissionStore.routes);
-
   affixTags.forEach((tag) => {
     if (tag.name) {
       tagsViewStore.addVisitedView(tag);
     }
   });
 };
-
 /**
  * 把当前路由加入页签列表
  */
 const addCurrentTag = () => {
   if (!route.meta?.title) return;
   if (isExternal(route.path) || isExternal(route.fullPath)) return;
-
   tagsViewStore.addView({
     name: route.name,
     title: route.meta.title,
@@ -323,7 +293,6 @@ const addCurrentTag = () => {
     query: route.query,
   });
 };
-
 /**
  * 打开页签，外链走新窗口
  */
@@ -334,20 +303,17 @@ const openTag = (tag) => {
     window.open(tag.fullPath, "_blank", sameOrigin ? undefined : "noopener,noreferrer");
     return;
   }
-
-  router.push({
+  void router.push({
     path: tag.fullPath,
     query: tag.query,
   });
 };
-
 /**
  * 同步当前页签的标题与图标
  */
 const updateCurrentTag = () => {
-  nextTick(() => {
+  void nextTick(() => {
     const currentTag = routePathMap.value.get(route.path);
-
     if (currentTag && currentTag.fullPath !== route.fullPath) {
       tagsViewStore.updateVisitedView({
         name: route.name,
@@ -362,7 +328,6 @@ const updateCurrentTag = () => {
     }
   });
 };
-
 /**
  * 中键关闭页签
  */
@@ -371,7 +336,6 @@ const handleMiddleClick = (tag) => {
     closeSelectedTag(tag);
   }
 };
-
 /**
  * 打开页签右键菜单
  */
@@ -381,83 +345,69 @@ const openContextMenu = (tag, event) => {
   contextMenu.visible = true;
   selectedTag.value = tag;
 };
-
 /**
  * 关闭页签右键菜单
  */
 const closeContextMenu = () => {
   contextMenu.visible = false;
 };
-
 /**
  * 滚动页签条时顺带关掉右键菜单
  */
 const handleScroll = (event) => {
   closeContextMenu();
-
   const scrollWrapper = scrollbarRef.value?.wrapRef;
   if (!scrollWrapper) return;
-
   const hasHorizontalScroll = scrollWrapper.scrollWidth > scrollWrapper.clientWidth;
   if (!hasHorizontalScroll) return;
-
   const legacyEvent = event;
   const deltaY = event.deltaY || -(legacyEvent.wheelDelta ?? 0);
   const newScrollLeft = scrollWrapper.scrollLeft + deltaY;
-
   scrollbarRef.value.setScrollLeft(newScrollLeft);
 };
-
 /**
  * 刷新选中页签：清掉缓存让页面重建
  */
 const refreshSelectedTag = (tag) => {
   if (!tag) return;
-
-  tagsViewStore.delCachedView(tag);
-  nextTick(() => {
-    router.replace("/redirect" + tag.fullPath);
+  void tagsViewStore.delCachedView(tag);
+  void nextTick(() => {
+    void router.replace("/redirect" + tag.fullPath);
   });
 };
-
 /**
  * 关闭选中页签
  */
 const closeSelectedTag = (tag) => {
   if (!tag) return;
-
-  tagsViewStore.delView(tag).then((result) => {
+  void tagsViewStore.delView(tag).then((result) => {
     if (tagsViewStore.isActive(tag)) {
       tagsViewStore.toLastView(result.visitedViews, tag);
     }
   });
 };
-
 /**
  * 关闭指定方向的标签
  */
 function closeDirectionalTags(source, batchFn) {
   const tag = source.value;
   if (!tag) return;
-
-  batchFn(tag).then(({ visitedViews }) => {
+  void batchFn(tag).then(({ visitedViews }) => {
     const stillVisible = visitedViews.some((v) => v.path === route.path);
     if (!stillVisible) {
       tagsViewStore.toLastView(visitedViews);
     }
   });
 }
-
 /**
  * 关闭当前激活标签之外的其它标签
  */
 const closeOtherTagsForActive = () => {
   if (!currentTag.value) return;
-  tagsViewStore.delOtherViews(currentTag.value).then(() => {
+  void tagsViewStore.delOtherViews(currentTag.value).then(() => {
     updateCurrentTag();
   });
 };
-
 /**
  * 关闭当前页签左侧的页签
  */
@@ -474,27 +424,24 @@ const closeLeftTags = () => closeDirectionalTags(selectedTag, tagsViewStore.delL
  * 关闭右键选中页签右侧的页签
  */
 const closeRightTags = () => closeDirectionalTags(selectedTag, tagsViewStore.delRightViews);
-
 /**
  * 关闭除选中外的其他页签
  */
 const closeOtherTags = () => {
   if (!selectedTag.value) return;
-  router.push(selectedTag.value);
-  tagsViewStore.delOtherViews(selectedTag.value).then(() => {
+  void router.push(selectedTag.value);
+  void tagsViewStore.delOtherViews(selectedTag.value).then(() => {
     updateCurrentTag();
   });
 };
-
 /**
  * 关闭全部页签
  */
 const closeAllTags = (tag) => {
-  tagsViewStore.delAllViews().then((result) => {
+  void tagsViewStore.delAllViews().then((result) => {
     tagsViewStore.toLastView(result.visitedViews, tag || undefined);
   });
 };
-
 /**
  * 右键菜单的显示与点击外部自动关闭
  */
@@ -505,7 +452,6 @@ const useContextMenuManager = () => {
   const handleOutsideClick = () => {
     closeContextMenu();
   };
-
   watchEffect(() => {
     if (contextMenu.visible) {
       document.addEventListener("click", handleOutsideClick);
@@ -513,12 +459,10 @@ const useContextMenuManager = () => {
       document.removeEventListener("click", handleOutsideClick);
     }
   });
-
   onBeforeUnmount(() => {
     document.removeEventListener("click", handleOutsideClick);
   });
 };
-
 watch(
   route,
   () => {
@@ -527,11 +471,9 @@ watch(
   },
   { immediate: true },
 );
-
 onMounted(() => {
   initAffixTags();
 });
-
 useContextMenuManager();
 </script>
 
@@ -543,8 +485,8 @@ useContextMenuManager();
   align-items: center;
   width: 100%;
   height: $tags-view-height;
-  padding: 0 16px;
-  background-color: var(--content-bg);
+  padding: 0 10px;
+  background-color: var(--tabs-bg);
   border-bottom: 1px solid var(--border-color);
 }
 
@@ -691,7 +633,7 @@ useContextMenuManager();
 
     &:hover {
       color: var(--el-text-color-primary);
-      background: var(--el-fill-color-lighter);
+      background: var(--el-fill-color-light);
       border-color: transparent;
       border-radius: 4px 4px 0 0;
     }
@@ -710,27 +652,27 @@ useContextMenuManager();
 
 .layout-tabs--card {
   .layout-tabs__list {
-    gap: 8px;
+    gap: 4px;
   }
 
   .layout-tabs__item {
     height: 28px;
     padding: 0 10px;
-    color: var(--el-text-color-secondary);
-    background: transparent;
-    border-color: transparent;
-    border-radius: 4px;
+    color: var(--el-text-color-regular);
+    background: var(--content-bg);
+    border-color: var(--border-color);
+    border-radius: var(--radius-control);
 
     &:hover {
       color: var(--el-text-color-primary);
-      background: var(--el-fill-color-lighter);
-      border-color: transparent;
+      background: var(--el-fill-color-light);
+      border-color: var(--el-color-primary-light-7);
     }
 
     &.is-active {
       color: var(--el-color-primary);
       background: var(--el-color-primary-light-9);
-      border-color: var(--el-color-primary-light-6);
+      border-color: var(--el-color-primary-light-8);
     }
   }
 }
@@ -747,8 +689,8 @@ useContextMenuManager();
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 30px;
-    height: 30px;
+    width: var(--toolbar-button-size);
+    height: var(--toolbar-button-size);
     padding: 0;
     font: inherit;
     color: var(--el-text-color-regular);
@@ -756,7 +698,7 @@ useContextMenuManager();
     cursor: pointer;
     background: transparent;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--radius-control);
     transition:
       color 0.15s ease,
       background-color 0.15s ease;
@@ -812,8 +754,8 @@ useContextMenuManager();
   list-style-type: none;
   background: var(--el-bg-color-overlay);
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: 10px;
-  box-shadow: var(--el-box-shadow);
+  border-radius: var(--card-radius);
+  box-shadow: var(--shadow-overlay);
 
   li {
     display: flex;
@@ -822,7 +764,7 @@ useContextMenuManager();
     padding: 7px 10px;
     margin: 1px 0;
     cursor: pointer;
-    border-radius: 6px;
+    border-radius: var(--radius-control);
     transition: background-color 0.15s ease;
 
     &:hover {

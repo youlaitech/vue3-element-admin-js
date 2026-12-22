@@ -1,108 +1,99 @@
 <!-- 用户管理 -->
 <template>
   <div class="page-container page-container--split">
-    <aside class="page-aside" :class="{ 'is-collapsed': sidebarCollapsed }">
-      <div class="page-aside__inner">
+    <aside class="page-aside" :class="{ 'is-collapsed': isDeptTreeCollapsed }">
+      <div class="page-aside__inner" :inert="isDeptTreeCollapsed">
         <UserDeptTree v-model="params.deptId" @node-click="handleQuery" />
       </div>
-      <button class="page-aside__toggle" @click="sidebarCollapsed = !sidebarCollapsed">
+      <button
+        class="page-aside__toggle"
+        :aria-expanded="!isDeptTreeCollapsed"
+        :aria-label="isDeptTreeCollapsed ? '展开部门树' : '收起部门树'"
+        @click="isDeptTreeCollapsed = !isDeptTreeCollapsed"
+      >
         <el-icon :size="14">
-          <ArrowLeft v-if="!sidebarCollapsed" />
+          <ArrowLeft v-if="!isDeptTreeCollapsed" />
           <ArrowRight v-else />
         </el-icon>
       </button>
     </aside>
 
     <div class="page-main">
-      <el-card ref="pageContentRef" class="page-content" shadow="never">
-        <div class="page-filter">
-          <el-form ref="queryFormRef" :model="params" :inline="true" label-width="auto">
-            <el-form-item label="关键字" prop="keywords">
-              <el-input
-                v-model="params.keywords"
-                class="w-field-md"
-                placeholder="用户名/昵称/手机号"
-                clearable
-                @keyup.enter="handleQuery"
-              />
-            </el-form-item>
+      <SearchForm
+        ref="searchFormRef"
+        :model="searchModel"
+        @search="handleQuery"
+        @reset="handleResetQuery"
+      >
+        <el-form-item prop="keywords">
+          <el-input
+            v-model="searchModel.keywords"
+            placeholder="用户名 / 昵称 / 手机号"
+            aria-label="关键词"
+            :prefix-icon="Search"
+            clearable
+          />
+        </el-form-item>
 
-            <el-form-item label="状态" prop="status">
-              <el-select v-model="params.status" class="w-field-sm" placeholder="全部" clearable>
-                <el-option label="正常" :value="CommonStatus.ENABLED" />
-                <el-option label="禁用" :value="CommonStatus.DISABLED" />
-              </el-select>
-            </el-form-item>
+        <el-form-item label="状态" prop="status">
+          <el-select
+            v-model="searchModel.status"
+            class="w-field-sm"
+            aria-label="状态"
+            placeholder="全部"
+            clearable
+          >
+            <el-option label="正常" :value="CommonStatus.ENABLED" />
+            <el-option label="禁用" :value="CommonStatus.DISABLED" />
+          </el-select>
+        </el-form-item>
+        <template #more>
+          <el-form-item label="创建时间" prop="createTime">
+            <el-date-picker
+              v-model="searchModel.createTime"
+              class="w-field-lg"
+              :editable="false"
+              type="daterange"
+              range-separator="~"
+              start-placeholder="开始日期"
+              end-placeholder="结束日期"
+              value-format="YYYY-MM-DD"
+            />
+          </el-form-item>
+        </template>
+      </SearchForm>
+      <el-card ref="pageContentRef" class="page-content page-content--flush" shadow="never">
+        <TableToolbar :loading="loading" @refresh="fetchData" @toggle-fullscreen="toggleFullscreen">
+          <el-button
+            v-if="hasSelection"
+            v-hasPerm="['sys:user:delete']"
+            type="danger"
+            plain
+            @click="handleDelete()"
+          >
+            批量删除 ({{ selectedIds.length }})
+          </el-button>
+          <el-button
+            v-hasPerm="['sys:user:create']"
+            :icon="Plus"
+            type="primary"
+            @click="handleCreate"
+          >
+            新增用户
+          </el-button>
 
-            <el-form-item label="创建时间" prop="createTime">
-              <el-date-picker
-                v-model="params.createTime"
-                class="w-field-lg"
-                :editable="false"
-                type="daterange"
-                range-separator="~"
-                start-placeholder="开始日期"
-                end-placeholder="结束日期"
-                value-format="YYYY-MM-DD"
-              />
-            </el-form-item>
-
-            <el-form-item>
-              <el-button type="primary" @click="handleQuery">搜索</el-button>
-              <el-button @click="handleResetQuery">重置</el-button>
-            </el-form-item>
-          </el-form>
-        </div>
-
-        <div class="page-toolbar">
-          <div class="page-toolbar__left">
-            <el-button v-hasPerm="['sys:user:create']" type="primary" @click="handleCreate">
-              <el-icon><Plus /></el-icon>
-              新增
-            </el-button>
-            <el-button
-              v-hasPerm="['sys:user:delete']"
-              type="danger"
-              plain
-              :disabled="!hasSelection"
-              @click="handleDelete()"
-            >
-              <el-icon><Delete /></el-icon>
-              批量删除
-            </el-button>
-          </div>
-          <div class="page-toolbar__right">
-            <el-tooltip content="导入" placement="top">
-              <el-button
-                v-hasPerm="['sys:user:import']"
-                class="page-icon-btn"
-                @click="openImportDialog"
-              >
-                <el-icon><Upload /></el-icon>
-              </el-button>
-            </el-tooltip>
-            <el-tooltip content="导出" placement="top">
-              <el-button
-                v-hasPerm="['sys:user:export']"
-                class="page-icon-btn"
-                @click="handleExport"
-              >
-                <el-icon><Download /></el-icon>
-              </el-button>
-            </el-tooltip>
-            <el-tooltip content="刷新" placement="top">
-              <el-button class="page-icon-btn" @click="fetchData">
-                <el-icon><Refresh /></el-icon>
-              </el-button>
-            </el-tooltip>
-            <el-tooltip content="全屏" placement="top">
-              <el-button class="page-icon-btn" @click="toggleFullscreen">
-                <el-icon><FullScreen /></el-icon>
-              </el-button>
-            </el-tooltip>
-          </div>
-        </div>
-
+          <el-button v-hasPerm="['sys:user:import']" :icon="Upload" @click="openImportDialog">
+            导入
+          </el-button>
+          <el-button
+            v-hasPerm="['sys:user:export']"
+            :icon="Download"
+            :loading="exporting"
+            @click="handleExport"
+          >
+            导出
+          </el-button>
+        </TableToolbar>
         <div class="page-table-wrapper">
           <el-table
             v-loading="loading"
@@ -115,7 +106,7 @@
             @selection-change="handleSelectionChange"
           >
             <el-table-column type="selection" width="42" fixed="left" align="center" />
-            <el-table-column label="昵称" min-width="180" fixed="left">
+            <el-table-column label="昵称" min-width="156" fixed="left">
               <template #default="scope">
                 <div class="cell-main">
                   <el-avatar
@@ -128,48 +119,60 @@
                     {{ getAvatarText(scope.row) }}
                   </span>
                   <span class="cell-main__text">
-                    <span class="cell-main__title">{{ scope.row.nickname || "-" }}</span>
+                    <span class="cell-main__title">{{ scope.row.nickname || "—" }}</span>
                     <span class="cell-main__sub">{{ scope.row.username }}</span>
                   </span>
                 </div>
               </template>
             </el-table-column>
-            <el-table-column label="状态" align="center" width="90">
+            <el-table-column label="状态" align="center" width="76">
               <template #default="scope">
-                <span class="status-cell" :class="{ 'is-disabled': !isAccountEnabled(scope.row) }">
-                  <span
-                    class="status-dot"
-                    :class="{ 'is-stopped': !isAccountEnabled(scope.row) }"
-                  />
+                <el-tag :type="isAccountEnabled(scope.row) ? 'success' : 'info'" size="small" round>
                   {{ isAccountEnabled(scope.row) ? "正常" : "禁用" }}
-                </span>
+                </el-tag>
               </template>
             </el-table-column>
-            <el-table-column label="性别" align="center" width="70">
+            <el-table-column label="性别" align="center" width="64">
               <template #default="scope">
-                <span class="cell-sub">
-                  {{ getGenderText(scope.row) }}
-                </span>
+                {{ getGenderText(scope.row) }}
               </template>
             </el-table-column>
-            <el-table-column label="部门" min-width="140" prop="deptName" show-overflow-tooltip />
-            <el-table-column label="角色" prop="roleNames" min-width="160" show-overflow-tooltip />
-            <el-table-column label="手机号码" width="130">
-              <template #default="scope">
-                <span class="cell-sub">{{ scope.row.mobile || "-" }}</span>
-              </template>
-            </el-table-column>
-            <el-table-column label="邮箱" min-width="200" show-overflow-tooltip>
-              <template #default="scope">
-                <span class="cell-sub">{{ scope.row.email || "-" }}</span>
-              </template>
-            </el-table-column>
-            <el-table-column label="创建时间" width="170" show-overflow-tooltip>
-              <template #default="scope">
-                <span class="cell-sub">{{ scope.row.createTime || "-" }}</span>
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" fixed="right" width="180" align="center">
+            <el-table-column
+              label="部门"
+              min-width="96"
+              prop="deptName"
+              show-overflow-tooltip
+              :formatter="formatOptionalText"
+            />
+            <el-table-column
+              label="角色"
+              prop="roleNames"
+              min-width="100"
+              show-overflow-tooltip
+              :formatter="formatOptionalText"
+            />
+            <el-table-column
+              label="手机号码"
+              prop="mobile"
+              width="128"
+              show-overflow-tooltip
+              :formatter="formatOptionalText"
+            />
+            <el-table-column
+              label="邮箱"
+              prop="email"
+              min-width="180"
+              show-overflow-tooltip
+              :formatter="formatOptionalText"
+            />
+            <el-table-column
+              label="创建时间"
+              prop="createTime"
+              width="176"
+              show-overflow-tooltip
+              :formatter="formatOptionalText"
+            />
+            <el-table-column label="操作" fixed="right" width="116" align="center">
               <template #default="scope">
                 <div class="row-actions">
                   <el-button
@@ -180,36 +183,40 @@
                   >
                     编辑
                   </el-button>
-                  <el-button
-                    v-hasPerm="['sys:user:reset-password']"
-                    link
-                    size="small"
-                    @click="openResetPasswordDialog(scope.row)"
+                  <el-dropdown
+                    v-if="hasPerm(['sys:user:reset-password', 'sys:user:delete'])"
+                    trigger="click"
                   >
-                    重置密码
-                  </el-button>
-                  <el-button
-                    v-hasPerm="['sys:user:delete']"
-                    link
-                    size="small"
-                    type="danger"
-                    @click="handleDelete(scope.row.id)"
-                  >
-                    删除
-                  </el-button>
+                    <el-button text size="small" aria-label="更多用户操作" :icon="MoreFilled" />
+                    <template #dropdown>
+                      <el-dropdown-menu>
+                        <el-dropdown-item
+                          v-if="hasPerm('sys:user:reset-password')"
+                          @click="openResetPasswordDialog(scope.row.id)"
+                        >
+                          重置密码
+                        </el-dropdown-item>
+                        <el-dropdown-item
+                          v-if="hasPerm('sys:user:delete')"
+                          @click="handleDelete(scope.row.id)"
+                        >
+                          <el-text type="danger">删除用户</el-text>
+                        </el-dropdown-item>
+                      </el-dropdown-menu>
+                    </template>
+                  </el-dropdown>
                 </div>
               </template>
             </el-table-column>
           </el-table>
         </div>
 
-        <pagination
+        <Pagination
           v-if="total > 0"
-          v-model:total="total"
-          v-model:page="params.pageNum"
-          v-model:limit="params.pageSize"
-          class="page-pagination"
-          @pagination="fetchData"
+          v-model:current-page="params.pageNum"
+          v-model:page-size="params.pageSize"
+          :total="total"
+          @change="fetchData"
         />
       </el-card>
     </div>
@@ -221,7 +228,13 @@
       size="min(90vw, 600px)"
       @close="closeDialog"
     >
-      <el-form ref="userFormRef" :model="formData" :rules="rules" label-width="100px">
+      <el-form
+        ref="userFormRef"
+        :model="formData"
+        :rules="rules"
+        class="user-form"
+        label-position="top"
+      >
         <el-form-item label="用户名" prop="username">
           <el-input
             v-model="formData.username"
@@ -249,7 +262,7 @@
           <DictSelect v-model="formData.gender" code="gender" />
         </el-form-item>
 
-        <el-form-item label="角色" prop="roleIds">
+        <el-form-item label="角色" class="user-form__roles" prop="roleIds">
           <el-select v-model="formData.roleIds" multiple placeholder="请选择">
             <el-option
               v-for="item in roleOptions"
@@ -268,7 +281,7 @@
           <el-input v-model="formData.email" placeholder="请输入邮箱" maxlength="50" />
         </el-form-item>
 
-        <el-form-item label="状态" prop="status">
+        <el-form-item label="账号状态" prop="status">
           <el-switch
             v-model="formData.status"
             inline-prompt
@@ -296,7 +309,7 @@
       @closed="clearResetPasswordState"
     >
       <div class="mb-4">
-        用户：{{ resetPasswordDialogState.nickname || resetPasswordDialogState.username || "-" }}
+        用户：{{ resetPasswordDialogState.nickname || resetPasswordDialogState.username || "—" }}
         <span v-if="resetPasswordDialogState.nickname && resetPasswordDialogState.username">
           （{{ resetPasswordDialogState.username }}）
         </span>
@@ -306,7 +319,7 @@
         ref="resetPasswordFormRef"
         :model="resetPasswordForm"
         :rules="resetPasswordRules"
-        label-width="100px"
+        label-position="top"
       >
         <el-form-item label="新密码" prop="password">
           <el-input
@@ -340,18 +353,6 @@
 </template>
 
 <script setup>
-import {
-  ArrowLeft,
-  ArrowRight,
-  Delete,
-  Download,
-  FullScreen,
-  Plus,
-  Refresh,
-  Upload,
-} from "@element-plus/icons-vue";
-import { ElMessage, ElMessageBox } from "element-plus";
-
 import UserAPI from "@/api/system/user";
 import DeptAPI from "@/api/system/dept";
 import RoleAPI from "@/api/system/role";
@@ -359,70 +360,81 @@ import { useAppStore, useUserStore } from "@/stores";
 import { usePageTable, useTableSelection } from "@/composables";
 import { CommonStatus, DeviceEnum, UserGender } from "@/enums";
 import { downloadFile } from "@/utils";
-
-import UserDeptTree from "./components/UserDeptTree.vue";
-import UserImportDialog from "./components/UserImportDialog.vue";
-
 defineOptions({
   name: "User",
   inheritAttrs: false,
 });
-
 const appStore = useAppStore();
 const userStore = useUserStore();
-
+const isDeptTreeCollapsed = ref(false);
 const pageContentRef = ref(null);
 const { toggle: toggleFullscreen } = useFullscreen(pageContentRef);
-
-const queryFormRef = ref();
+const searchFormRef = ref();
 const userFormRef = ref();
 const resetPasswordFormRef = ref();
-const sidebarCollapsed = ref(false);
-
-const { loading, list, total, params, fetchData, handleQuery, handleResetQuery } = usePageTable({
+const searchModel = reactive({
+  keywords: "",
+  status: undefined,
+  createTime: undefined,
+});
+const {
+  loading,
+  list,
+  total,
+  params,
+  fetchData,
+  handleQuery: fetchQuery,
+  handleResetQuery,
+} = usePageTable({
   initialParams: {
     pageNum: 1,
     pageSize: 10,
   },
   request: UserAPI.getPage,
-  onBeforeReset: () => queryFormRef.value?.resetFields(),
+  onBeforeReset: () => searchFormRef.value?.resetFields(),
 });
-
+/**
+ * 将搜索表单的值写入查询条件
+ */
+function applySearchParams() {
+  params.keywords = searchModel.keywords || undefined;
+  params.status = searchModel.status;
+  params.createTime = searchModel.createTime;
+}
+/**
+ * 应用搜索表单条件并从第一页查询
+ */
+function handleQuery() {
+  applySearchParams();
+  return fetchQuery();
+}
 const { selectedIds, hasSelection, handleSelectionChange } = useTableSelection();
-
 const dialogState = reactive({
   visible: false,
   title: "",
 });
-
 const importDialogVisible = ref(false);
+const exporting = ref(false);
 const submitting = ref(false);
 const resetPasswordSubmitting = ref(false);
-
 const initialFormData = {
   status: CommonStatus.ENABLED,
 };
-
 const formData = reactive({ ...initialFormData });
-
 const resetPasswordDialogState = reactive({
   visible: false,
   userId: "",
   username: "",
   nickname: "",
 });
-
 const resetPasswordForm = reactive({
   password: "",
 });
-
 const deptOptions = ref([]);
 const roleOptions = ref([]);
-
 const resetPasswordDialogWidth = computed(() =>
   appStore.device === DeviceEnum.DESKTOP ? "420px" : "90%",
 );
-
 const rules = {
   username: [{ required: true, message: "请输入用户名", trigger: "blur" }],
   nickname: [{ required: true, message: "请输入用户昵称", trigger: "blur" }],
@@ -431,14 +443,12 @@ const rules = {
   email: [{ type: "email", message: "请输入正确的邮箱地址", trigger: "blur" }],
   mobile: [{ pattern: /^1[3-9]\d{9}$/, message: "请输入正确的手机号码", trigger: "blur" }],
 };
-
 const resetPasswordRules = {
   password: [
     { required: true, message: "请输入新密码", trigger: "blur" },
     { min: 6, max: 20, message: "密码长度为 6 至 20 位", trigger: "blur" },
   ],
 };
-
 /**
  * 取昵称/用户名首字母作为头像占位文本
  */
@@ -446,22 +456,22 @@ function getAvatarText(row) {
   const text = row.nickname || row.username || "?";
   return text.slice(0, 1).toUpperCase();
 }
-
 /**
  * 账号是否启用
  */
 function isAccountEnabled(row) {
   return row.status === CommonStatus.ENABLED;
 }
-
+function formatOptionalText(_row, _column, value) {
+  return value || "—";
+}
 /**
  * 性别展示文本，未知性别显示占位符
  */
 function getGenderText(row) {
   if (row.gender === UserGender.MALE) return "男";
-  return row.gender === UserGender.FEMALE ? "女" : "-";
+  return row.gender === UserGender.FEMALE ? "女" : "—";
 }
-
 /**
  * 加载表单所需的下拉选项（角色 + 部门），并行请求
  */
@@ -471,17 +481,14 @@ async function loadFormOptions() {
     DeptAPI.getOptions(),
   ]);
 }
-
 function openDialog() {
   dialogState.visible = true;
 }
-
 // 关闭用户表单抽屉时清空表单状态
 function closeDialog() {
   dialogState.visible = false;
   resetForm();
 }
-
 /**
  * 重置表单数据和验证状态
  */
@@ -493,13 +500,11 @@ function resetForm() {
   });
   Object.assign(formData, initialFormData);
 }
-
 async function handleCreate() {
   dialogState.title = "新增用户";
   await loadFormOptions();
   openDialog();
 }
-
 async function handleEdit(id) {
   dialogState.title = "修改用户";
   await loadFormOptions();
@@ -507,14 +512,12 @@ async function handleEdit(id) {
   Object.assign(formData, data);
   openDialog();
 }
-
 /**
  * 校验并提交用户资料
  */
 const handleSubmit = useDebounceFn(async () => {
   const valid = await userFormRef.value?.validate().catch(() => false);
   if (!valid) return;
-
   submitting.value = true;
   try {
     if (formData.id) {
@@ -530,7 +533,6 @@ const handleSubmit = useDebounceFn(async () => {
     submitting.value = false;
   }
 }, 300);
-
 /**
  * 删除用户，当前登录用户不可删除
  *
@@ -542,7 +544,6 @@ async function handleDelete(id) {
     ElMessage.warning("请勾选删除项");
     return;
   }
-
   // 防止删除当前登录用户
   const currentUserId = userStore.userInfo?.userId;
   if (currentUserId) {
@@ -554,7 +555,6 @@ async function handleDelete(id) {
       return;
     }
   }
-
   try {
     await ElMessageBox.confirm("确认删除选中的用户吗？", "警告", {
       confirmButtonText: "确定",
@@ -565,53 +565,53 @@ async function handleDelete(id) {
     ElMessage.info("已取消删除");
     return;
   }
-
   loading.value = true;
   try {
     await UserAPI.deleteByIds(userIds);
     ElMessage.success("删除成功");
-    handleQuery();
+    void fetchData();
   } finally {
     loading.value = false;
   }
 }
-
 /**
- * 导出当前查询条件下的用户列表
+ * 导出当前已应用查询条件下的用户列表
  */
 async function handleExport() {
-  const response = await UserAPI.export(params);
-  downloadFile(response);
-  ElMessage.success("导出成功");
+  if (exporting.value) return;
+  exporting.value = true;
+  try {
+    const { keywords, status, deptId, createTime } = params;
+    const response = await UserAPI.export({ keywords, status, deptId, createTime });
+    downloadFile(response);
+    ElMessage.success("导出成功");
+  } finally {
+    exporting.value = false;
+  }
 }
-
 function openImportDialog() {
   importDialogVisible.value = true;
 }
-
 /**
  * 打开重置密码弹窗
- *
- * @param row 用户行数据
  */
-function openResetPasswordDialog(row) {
+function openResetPasswordDialog(userId) {
+  const row = list.value.find((user) => user.id === userId);
+  if (!row) return;
   resetPasswordDialogState.userId = row.id;
   resetPasswordDialogState.username = row.username ?? "";
   resetPasswordDialogState.nickname = row.nickname ?? "";
   resetPasswordDialogState.visible = true;
-
-  nextTick(() => {
+  void nextTick(() => {
     resetPasswordFormRef.value?.clearValidate();
   });
 }
-
 /**
  * 关闭重置密码弹窗
  */
 function closeResetPasswordDialog() {
   resetPasswordDialogState.visible = false;
 }
-
 /**
  * 清理重置密码表单和弹窗状态
  */
@@ -623,14 +623,12 @@ function clearResetPasswordState() {
   resetPasswordDialogState.username = "";
   resetPasswordDialogState.nickname = "";
 }
-
 /**
  * 校验并提交密码重置
  */
 const handleResetPasswordSubmit = useDebounceFn(async () => {
   const valid = await resetPasswordFormRef.value?.validate().catch(() => false);
   if (!valid || !resetPasswordDialogState.userId) return;
-
   resetPasswordSubmitting.value = true;
   try {
     await UserAPI.resetPassword(resetPasswordDialogState.userId, resetPasswordForm.password);
@@ -640,13 +638,26 @@ const handleResetPasswordSubmit = useDebounceFn(async () => {
     resetPasswordSubmitting.value = false;
   }
 }, 300);
-
 onMounted(() => {
-  handleQuery();
+  void handleQuery();
 });
 </script>
 
 <style lang="scss" scoped>
+.user-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20px;
+
+  &__roles {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 560px) {
+    grid-template-columns: 1fr;
+  }
+}
+
 .user-avatar-fallback {
   display: inline-flex;
   flex-shrink: 0;
@@ -659,17 +670,5 @@ onMounted(() => {
   color: var(--el-color-primary);
   background: var(--el-color-primary-light-9);
   border-radius: 50%;
-}
-
-.status-cell {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  font-size: var(--font-size-secondary);
-  color: var(--el-text-color-regular);
-
-  &.is-disabled {
-    color: var(--el-text-color-secondary);
-  }
 }
 </style>

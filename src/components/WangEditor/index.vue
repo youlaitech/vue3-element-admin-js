@@ -34,10 +34,7 @@
 
 <script setup>
 import "@wangeditor-next/editor/dist/css/style.css";
-import { Toolbar, Editor } from "@wangeditor-next/editor-for-vue";
-
 import FileAPI from "@/api/file";
-
 defineProps({
   height: {
     type: String,
@@ -50,49 +47,44 @@ const modelValue = defineModel({
   required: false,
   default: "",
 });
-
 // 编辑器实例，必须用 shallowRef
-const editorRef = shallowRef();
-
+const editorRef = shallowRef(null);
 const editorKey = ref(0);
 const innerUpdating = ref(false);
-
 // 工具栏配置
 const toolbarConfig = {};
-
 // 编辑器配置
 const editorConfig = {
-  placeholder: "请输入内容..",
+  placeholder: "请输入内容",
   MENU_CONF: {
     uploadImage: {
       /**
        * 上传编辑器图片并插入返回的文件地址
        */
-      async customUpload(file, insertFn) {
-        const data = await FileAPI.uploadFile(file);
-        insertFn(data.url, data.name, data.url);
+      customUpload(file, insertFn) {
+        // 上传失败由请求拦截器提示，编辑器的回调不接收 Promise。
+        void FileAPI.uploadFile(file)
+          .then((data) => insertFn(data.url, data.name, data.url))
+          .catch((error) => console.error("[WangEditor] 图片上传或插入失败", error));
       },
     },
   },
 };
-
 /**
  * 记录 editor 实例
  */
 const handleCreated = (editor) => {
   editorRef.value = editor;
 };
-
 /**
  * 编辑器内容变化后同步回 v-model
  */
 const handleChange = () => {
   innerUpdating.value = true;
-  Promise.resolve().then(() => {
+  void Promise.resolve().then(() => {
     innerUpdating.value = false;
   });
 };
-
 watch(
   () => modelValue.value,
   () => {
@@ -101,7 +93,6 @@ watch(
     editorKey.value += 1;
   },
 );
-
 // 组件销毁时，及时销毁编辑器
 onBeforeUnmount(() => {
   const editor = editorRef.value;

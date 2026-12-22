@@ -1,36 +1,31 @@
-import { store } from "@/stores";
+import { store } from "@/stores/pinia";
 import TenantAPI from "@/api/system/tenant";
 import { STORAGE_KEYS } from "@/constants";
 import AuthAPI from "@/api/auth";
 import { AuthStorage } from "@/utils/auth";
 import { isAxiosError } from "axios";
-
 /**
  * 识别当前部署未提供的租户接口
  */
 function isUnsupportedEndpoint(error) {
   return isAxiosError(error) && [404, 405, 501].includes(error.response?.status ?? 0);
 }
-
 /**
  * 管理租户选项与租户功能状态
  */
-const useTenantStore = defineStore("tenant", () => {
+export const useTenantStore = defineStore("tenant", () => {
   const currentTenantId = ref(null);
   const currentTenant = ref(null);
   const tenantList = ref([]);
-
   /**
    * 从本地缓存恢复租户 ID 与展示信息
    */
   function restoreTenant() {
     const savedTenantId = localStorage.getItem(STORAGE_KEYS.TENANT_ID);
     const savedTenantInfo = localStorage.getItem(STORAGE_KEYS.TENANT_INFO);
-
     if (savedTenantId) {
       currentTenantId.value = Number(savedTenantId);
     }
-
     if (savedTenantInfo) {
       try {
         currentTenant.value = JSON.parse(savedTenantInfo);
@@ -39,7 +34,6 @@ const useTenantStore = defineStore("tenant", () => {
       }
     }
   }
-
   /**
    * 获取用户租户列表
    */
@@ -48,15 +42,12 @@ const useTenantStore = defineStore("tenant", () => {
     tenantList.value = data || [];
     return data || [];
   }
-
   /**
    * 恢复租户选择，缺失或失效时选择默认租户
    */
   async function loadTenant() {
     restoreTenant();
-
     await fetchTenantList();
-
     // 缓存中的租户已不可访问时重新选择
     if (
       currentTenantId.value != null &&
@@ -65,7 +56,6 @@ const useTenantStore = defineStore("tenant", () => {
     ) {
       clearLocalTenant();
     }
-
     if (tenantList.value.length > 0) {
       // 没有本地选择时，优先使用后端当前租户
       if (currentTenantId.value == null) {
@@ -75,7 +65,6 @@ const useTenantStore = defineStore("tenant", () => {
           return;
         }
       }
-
       // 本地仅保存 ID 时，从可访问列表补全展示信息
       if (currentTenantId.value != null && !currentTenant.value) {
         const matched = tenantList.value.find((t) => t.id === currentTenantId.value);
@@ -84,26 +73,22 @@ const useTenantStore = defineStore("tenant", () => {
           return;
         }
       }
-
       // 本地和后端均未选择时，使用首个可访问租户
       if (currentTenantId.value == null) {
         setCurrentTenant(tenantList.value[0]);
       }
     }
   }
-
   /**
    * 更新当前租户并保存本地选择
    */
   function setCurrentTenant(tenant) {
     currentTenantId.value = tenant.id;
     currentTenant.value = tenant;
-
     // 保存到 localStorage
     localStorage.setItem(STORAGE_KEYS.TENANT_ID, String(tenant.id));
     localStorage.setItem(STORAGE_KEYS.TENANT_INFO, JSON.stringify(tenant));
   }
-
   /**
    * 切换租户
    *
@@ -111,28 +96,23 @@ const useTenantStore = defineStore("tenant", () => {
    */
   async function switchTenant(tenantId) {
     await refreshTokenIfSupported(tenantId);
-
     const tenantInfo = await TenantAPI.getTenant(tenantId);
     if (tenantInfo) {
       setCurrentTenant(tenantInfo);
       return;
     }
-
     const matched = tenantList.value.find((t) => t.id === tenantId);
     if (matched) {
       setCurrentTenant(matched);
       return;
     }
-
     const fallback = await safeGetCurrentTenant();
     if (fallback) {
       setCurrentTenant(fallback);
       return;
     }
-
     throw new Error("切换租户后无法获取租户信息");
   }
-
   /**
    * 清除租户信息
    */
@@ -142,7 +122,6 @@ const useTenantStore = defineStore("tenant", () => {
     tenantList.value = [];
     clearLocalTenant();
   }
-
   /**
    * 清除本地保存的租户信息
    */
@@ -150,7 +129,6 @@ const useTenantStore = defineStore("tenant", () => {
     localStorage.removeItem(STORAGE_KEYS.TENANT_ID);
     localStorage.removeItem(STORAGE_KEYS.TENANT_INFO);
   }
-
   /**
    * 可选接口未实现时返回空，其他故障继续抛出
    */
@@ -162,7 +140,6 @@ const useTenantStore = defineStore("tenant", () => {
       return null;
     }
   }
-
   /**
    * 切换租户后重新签发令牌
    */
@@ -177,17 +154,14 @@ const useTenantStore = defineStore("tenant", () => {
       if (!isUnsupportedEndpoint(error)) throw error;
     }
   }
-
   /**
    * 设置租户列表
    */
   function setTenantList(list) {
     tenantList.value = list || [];
   }
-
   // 恢复本地租户信息
   restoreTenant();
-
   return {
     currentTenantId,
     currentTenant,
@@ -200,7 +174,6 @@ const useTenantStore = defineStore("tenant", () => {
     clearTenant,
   };
 });
-
 /**
  * 在组件外部使用 TenantStore 的钩子函数
  */

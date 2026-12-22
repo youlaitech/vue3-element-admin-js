@@ -31,7 +31,7 @@
                 'is-active': row.id === currentRole?.id,
                 'is-disabled': row.status === CommonStatus.DISABLED,
               }"
-              @click="handleRoleClick(row)"
+              @click="handleSelectRole(row)"
             >
               <div class="aside-list__info">
                 <span class="aside-list__title">
@@ -79,16 +79,14 @@
             />
           </el-scrollbar>
 
-          <div class="role-page__footer">
-            <span class="role-page__footer-total">共 {{ total }} 个</span>
-            <el-pagination
+          <div class="aside-list__footer">
+            <span class="aside-list__total">共 {{ total }} 个</span>
+            <Pagination
               v-model:current-page="params.pageNum"
-              :page-size="params.pageSize"
+              v-model:page-size="params.pageSize"
+              compact
               :total="total"
-              layout="prev, pager, next"
-              size="small"
-              background
-              @current-change="fetchData()"
+              @change="fetchData()"
             />
           </div>
         </div>
@@ -108,44 +106,43 @@
     </aside>
 
     <div class="page-main">
-      <el-card v-if="currentRole" ref="permWrapperRef" class="page-content" shadow="never">
-        <div class="role-perm__header">
+      <el-card
+        v-if="currentRole"
+        ref="permWrapperRef"
+        class="page-content page-content--flush"
+        shadow="never"
+      >
+        <TableToolbar
+          :loading="permLoading"
+          @refresh="handleRefreshPerm"
+          @toggle-fullscreen="toggleFullscreen"
+        >
           <span class="role-perm__title">功能权限</span>
           <el-tag type="primary" effect="plain">{{ currentRole.name }}</el-tag>
           <el-tag v-if="isRootRole" type="warning" effect="plain">
             超级管理员拥有全部权限，无需分配
           </el-tag>
 
-          <div class="role-perm__actions">
+          <template #actions>
             <el-input
               v-model="permKeywords"
-              class="role-perm__search"
+              class="table-toolbar__search"
+              :prefix-icon="Search"
               placeholder="权限名称"
+              aria-label="搜索权限名称"
               clearable
-            >
-              <template #prefix>
-                <el-icon><Search /></el-icon>
-              </template>
-            </el-input>
+            />
 
             <el-segmented v-model="checkMode" :options="CHECK_MODE_OPTIONS" />
 
-            <el-tooltip :content="isAllCollapsed ? '展开' : '收缩'" placement="top">
-              <el-button class="page-icon-btn" @click="toggleAllGroups">
+            <el-tooltip :content="isAllCollapsed ? '展开全部' : '收起全部'" placement="top">
+              <el-button
+                class="icon-btn"
+                :aria-label="isAllCollapsed ? '展开全部' : '收起全部'"
+                @click="toggleAllGroups"
+              >
                 <span v-if="isAllCollapsed" class="i-svg:add-box" />
                 <span v-else class="i-svg:checkbox-indeterminate" />
-              </el-button>
-            </el-tooltip>
-
-            <el-tooltip content="刷新" placement="top">
-              <el-button class="page-icon-btn" @click="handleRefreshPerm">
-                <el-icon><Refresh /></el-icon>
-              </el-button>
-            </el-tooltip>
-
-            <el-tooltip content="全屏" placement="top">
-              <el-button class="page-icon-btn" @click="toggleFullscreen">
-                <el-icon><FullScreen /></el-icon>
               </el-button>
             </el-tooltip>
 
@@ -153,13 +150,13 @@
               v-hasPerm="['sys:role:assign']"
               type="primary"
               :loading="saving"
-              :disabled="isRootRole"
+              :disabled="isRootRole || permLoading"
               @click="handleSavePerm"
             >
               保存
             </el-button>
-          </div>
-        </div>
+          </template>
+        </TableToolbar>
 
         <div class="page-table-wrapper">
           <el-table
@@ -279,7 +276,7 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" @click="handleSubmit">确定</el-button>
+          <el-button type="primary" :loading="isSaving" @click="handleSubmit">确定</el-button>
           <el-button @click="closeDialog">取消</el-button>
         </div>
       </template>
@@ -289,40 +286,21 @@
 
 <script setup>
 import { useFullscreen } from "@vueuse/core";
-import { ElMessage, ElMessageBox } from "element-plus";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CaretBottom,
-  CaretRight,
-  Delete,
-  Edit,
-  FullScreen,
-  Plus,
-  Refresh,
-  Search,
-} from "@element-plus/icons-vue";
-
 import RoleAPI from "@/api/system/role";
 import MenuAPI from "@/api/system/menu";
 import DeptAPI from "@/api/system/dept";
 import { usePageTable } from "@/composables";
-import { CommonStatus } from "@/enums";
+import { CommonStatus, MenuTypeEnum } from "@/enums";
 import { ROLE_ROOT } from "@/constants";
-
 defineOptions({
   name: "Role",
   inheritAttrs: false,
 });
-
 const sidebarCollapsed = ref(false);
-
 const roleFormRef = ref();
 const permWrapperRef = ref(null);
 const { toggle: toggleFullscreen } = useFullscreen(permWrapperRef);
-
 const DATA_SCOPE_CUSTOM = 5;
-
 const dataScopeOptions = [
   { label: "全部数据", value: 1 },
   { label: "部门及子部门数据", value: 2 },
@@ -330,9 +308,14 @@ const dataScopeOptions = [
   { label: "本人数据", value: 4 },
   { label: "自定义部门数据", value: DATA_SCOPE_CUSTOM },
 ];
-
 // 左侧角色列表分页数据管理
-const { loading, list, total, params, fetchData } = usePageTable({
+const {
+  loading,
+  list,
+  total,
+  params,
+  fetchData: fetchPage,
+} = usePageTable({
   initialParams: {
     pageNum: 1,
     pageSize: 20,
@@ -340,12 +323,10 @@ const { loading, list, total, params, fetchData } = usePageTable({
   },
   request: RoleAPI.getPage,
 });
-
 // 当前选中角色，右侧权限表格据此联动
 const currentRole = ref();
 // 当前选中角色是否为超级管理员：权限固定为全部，不允许编辑与分配
 const isRootRole = computed(() => currentRole.value?.code === ROLE_ROOT);
-
 /**
  * 整理菜单层级
  * 后端返回的可能是树，也可能是扁平列表，扁平数据按 parentId 复制节点后组装成树
@@ -356,10 +337,8 @@ const isRootRole = computed(() => currentRole.value?.code === ROLE_ROOT);
 function normalizeMenuTree(list) {
   const hasNested = list.some((menu) => (menu.children?.length ?? 0) > 0);
   if (hasNested) return list;
-
   const nodeMap = new Map();
   list.forEach((menu) => nodeMap.set(String(menu.id), { ...menu }));
-
   const roots = [];
   nodeMap.forEach((menu) => {
     const parent = nodeMap.get(String(menu.parentId ?? "0"));
@@ -371,37 +350,33 @@ function normalizeMenuTree(list) {
   });
   return roots;
 }
-
 /**
  * 一次返回行与索引；后代集合包含节点自身，重建不会保留旧索引
  */
 function buildPermissionModel(nodes) {
   const ancestorsById = new Map();
   const descendantIdsById = new Map();
-
   /**
    * 按菜单层级构建权限表格行
    */
   function buildRows(nodes, depth = 0, ancestors = []) {
     const rows = [];
-
     nodes.forEach((node) => {
       const id = String(node.id);
       const children = node.children ?? [];
-      const subMenus = children.filter((child) => child.type !== "B");
+      const subMenus = children.filter((child) => child.type !== MenuTypeEnum.BUTTON);
       const buttons = children
-        .filter((child) => child.type === "B")
+        .filter((child) => child.type === MenuTypeEnum.BUTTON)
         .map((child) => ({
           id: String(child.id),
-          name: child.name ?? "",
+          name: child.name,
           group: false,
           depth: depth + 1,
           buttons: [],
         }));
-
       rows.push({
         id,
-        name: node.name ?? "",
+        name: node.name,
         group: subMenus.length > 0,
         depth,
         buttons,
@@ -410,10 +385,8 @@ function buildPermissionModel(nodes) {
         ancestorsById.set(btn.id, [...ancestors, id]);
         descendantIdsById.set(btn.id, [btn.id]);
       });
-
       const childRows = buildRows(subMenus, depth + 1, [...ancestors, id]);
       rows.push(...childRows);
-
       ancestorsById.set(id, ancestors);
       descendantIdsById.set(id, [
         ...new Set([
@@ -423,37 +396,30 @@ function buildPermissionModel(nodes) {
         ]),
       ]);
     });
-
     return rows;
   }
-
   const rows = buildRows(normalizeMenuTree(nodes));
   return { rows, ancestorsById, descendantIdsById };
 }
-
 const permRows = ref([]);
 const checkedIds = ref(new Set());
 const permLoading = ref(false);
 const saving = ref(false);
 const permKeywords = ref("");
-
 const CHECK_MODE_OPTIONS = [
   { value: "linked", label: "父子联动" },
   { value: "independent", label: "节点独立" },
 ];
-
 const checkMode = ref("linked");
-
 // 折叠的目录 ID，折叠后其下菜单行不展示
 const collapsedIds = ref(new Set());
-
 // 节点祖先链，勾选子级时用于回填父级
 let ancestorsById = new Map();
 let descendantIdsById = new Map();
-
 // 菜单树只请求一次，切换角色时复用
 let menuTreeLoaded = false;
-
+// 权限回显序号，慢响应不得覆盖后选中的角色
+let permRevision = 0;
 /**
  * 按关键字过滤权限行：命中行连同祖先链保留，目录名命中时展开整棵子树
  *
@@ -464,62 +430,48 @@ let menuTreeLoaded = false;
 function filterPermRows(rows, keyword) {
   const keywordText = keyword.trim();
   if (!keywordText) return rows;
-
   const matchedIds = new Set();
-
   rows.forEach((row) => {
     const nameHit = row.name.includes(keywordText);
     if (!nameHit && !row.buttons.some((btn) => btn.name.includes(keywordText))) return;
-
     matchedIds.add(row.id);
     (ancestorsById.get(row.id) ?? []).forEach((id) => matchedIds.add(id));
-
     if (nameHit) {
       (descendantIdsById.get(row.id) ?? []).forEach((id) => matchedIds.add(id));
     }
   });
-
   return rows.filter((row) => matchedIds.has(row.id));
 }
-
 const displayRows = computed(() => {
   const rows = filterPermRows(permRows.value, permKeywords.value);
   // 搜索时全部展开，避免命中的菜单被折叠藏起来
   if (permKeywords.value || collapsedIds.value.size === 0) return rows;
-
   const visible = [];
   let collapsedDepth = null;
-
   rows.forEach((row) => {
     if (collapsedDepth !== null && row.depth > collapsedDepth) return;
-
     collapsedDepth = null;
     visible.push(row);
     if (row.group && collapsedIds.value.has(row.id)) {
       collapsedDepth = row.depth;
     }
   });
-
   return visible;
 });
-
 const collapsibleIds = computed(() =>
   permRows.value.filter((row) => row.group).map((row) => row.id),
 );
-
 // 带下级菜单行的节点是否都已折叠
 const isAllCollapsed = computed(
   () =>
     collapsibleIds.value.length > 0 &&
     collapsibleIds.value.every((id) => collapsedIds.value.has(id)),
 );
-
 /**
  * 拉取菜单树并生成权限表格行
  */
 async function loadMenuTree() {
   if (menuTreeLoaded) return;
-
   const menuList = await MenuAPI.getList({});
   const model = buildPermissionModel(menuList);
   permRows.value = model.rows;
@@ -527,7 +479,6 @@ async function loadMenuTree() {
   descendantIdsById = model.descendantIdsById;
   menuTreeLoaded = true;
 }
-
 /**
  * 分组行加浅底色，和菜单行区分开
  *
@@ -537,7 +488,6 @@ async function loadMenuTree() {
 function resolveRowClass({ row }) {
   return row.group ? "role-perm__row--group" : "";
 }
-
 /**
  * 拉取指定角色已分配的菜单权限并回显
  *
@@ -545,60 +495,52 @@ function resolveRowClass({ row }) {
  */
 async function loadRolePerm(roleId) {
   if (!roleId) return;
-
+  const revision = ++permRevision;
   permLoading.value = true;
   try {
     await loadMenuTree();
+    if (revision !== permRevision) return;
     // 超级管理员拥有全部权限，不回显勾选
     if (currentRole.value?.code === ROLE_ROOT) {
       checkedIds.value = new Set();
       return;
     }
     const menuIds = await RoleAPI.getRoleMenuIds(roleId);
+    if (revision !== permRevision) return;
     checkedIds.value = new Set(menuIds.map((menuId) => String(menuId)));
   } finally {
-    permLoading.value = false;
+    if (revision === permRevision) permLoading.value = false;
   }
 }
-
 /**
  * 拉取角色列表并保持右侧选中项有效
  *
  * @param preferRoleId 优先选中的角色 ID，缺省沿用当前选中项
  */
-async function fetchRoles(preferRoleId) {
-  await fetchData();
-
+async function fetchData(preferRoleId) {
+  await fetchPage();
   const targetId = preferRoleId ?? currentRole.value?.id;
   currentRole.value = list.value.find((row) => row.id === targetId) ?? list.value[0];
   await loadRolePerm(currentRole.value?.id);
 }
-
 /**
  * 按关键字查询角色
  */
 function handleQuery() {
   params.pageNum = 1;
-  fetchRoles();
+  void fetchData();
 }
-
 const handleSearchInput = useDebounceFn(handleQuery, 300);
-
-function handlePageChange() {
-  fetchRoles();
-}
-
 /**
  * 选中角色，右侧权限表格随之切换
  *
  * @param row 角色行
  */
-async function handleRoleClick(row) {
+async function handleSelectRole(row) {
   if (row.id === currentRole.value?.id) return;
   currentRole.value = row;
   await loadRolePerm(row.id);
 }
-
 /**
  * 勾选或取消权限节点
  * 父子联动时勾选向下级联并回填父级，取消时回收无勾选后代的父级
@@ -608,7 +550,6 @@ async function handleRoleClick(row) {
  */
 function handleNodeCheck(nodeId, checked) {
   const isChecked = Boolean(checked);
-
   if (checkMode.value === "independent") {
     if (isChecked) {
       checkedIds.value.add(nodeId);
@@ -617,7 +558,6 @@ function handleNodeCheck(nodeId, checked) {
     }
     return;
   }
-
   const family = descendantIdsById.get(nodeId) ?? [nodeId];
   if (isChecked) {
     [...family, ...(ancestorsById.get(nodeId) ?? [])].forEach((id) => checkedIds.value.add(id));
@@ -635,7 +575,6 @@ function handleNodeCheck(nodeId, checked) {
     });
   }
 }
-
 /**
  * 折叠或展开指定目录
  *
@@ -648,38 +587,34 @@ function toggleGroup(groupId) {
     collapsedIds.value.add(groupId);
   }
 }
-
 /**
  * 一键折叠或展开全部目录
  */
 function toggleAllGroups() {
   collapsedIds.value = isAllCollapsed.value ? new Set() : new Set(collapsibleIds.value);
 }
-
 /**
  * 重新拉取当前角色的菜单权限
  */
 async function handleRefreshPerm() {
   await loadRolePerm(currentRole.value?.id);
 }
-
 /**
  * 提交当前角色的菜单权限配置
  */
 async function handleSavePerm() {
+  // 回显未完成时勾选仍属于上一个角色，提交中的重复点击直接丢弃
+  if (saving.value || permLoading.value) return;
   const roleId = currentRole.value?.id;
   if (!roleId) return;
-
   // 超级管理员权限固定为全部，不支持修改
   if (currentRole.value?.code === ROLE_ROOT) {
     ElMessage.warning("超级管理员拥有全部权限，无需分配");
     return;
   }
-
   const menuIds = Array.from(checkedIds.value)
     .map((menuId) => Number(menuId))
     .filter((menuId) => !Number.isNaN(menuId));
-
   saving.value = true;
   try {
     await RoleAPI.updateRoleMenus(roleId, menuIds);
@@ -688,19 +623,15 @@ async function handleSavePerm() {
     saving.value = false;
   }
 }
-
 const dialogState = reactive({
   title: "",
   visible: false,
 });
-
 const initialFormData = {
   sort: 1,
   status: CommonStatus.ENABLED,
 };
-
 const formData = reactive({ ...initialFormData });
-
 const rules = {
   name: [{ required: true, message: "请输入角色名称", trigger: "blur" }],
   code: [{ required: true, message: "请输入角色编码", trigger: "blur" }],
@@ -708,10 +639,8 @@ const rules = {
   deptIds: [{ required: true, message: "请选择部门", trigger: "blur" }],
   status: [{ required: true, message: "请选择状态", trigger: "blur" }],
 };
-
 // 部门下拉选项（懒加载，新增/编辑时才请求）
 const deptOptions = ref([]);
-
 /**
  * 请求部门下拉选项，已加载时复用
  */
@@ -720,14 +649,12 @@ async function ensureDeptOptions() {
     deptOptions.value = await DeptAPI.getOptions();
   }
 }
-
 /**
  * 打开角色表单弹窗
  */
 function openDialog() {
   dialogState.visible = true;
 }
-
 /**
  * 关闭角色表单弹窗
  * 同步清理表单数据和校验状态
@@ -736,7 +663,6 @@ function closeDialog() {
   dialogState.visible = false;
   resetForm();
 }
-
 /**
  * 重置角色表单
  */
@@ -748,7 +674,6 @@ function resetForm() {
   });
   Object.assign(formData, initialFormData);
 }
-
 /**
  * 打开新增角色弹窗
  * 部门下拉首次打开时请求，之后复用缓存
@@ -758,7 +683,6 @@ async function handleCreate() {
   await ensureDeptOptions();
   openDialog();
 }
-
 /**
  * 打开编辑角色弹窗
  *
@@ -772,26 +696,22 @@ async function handleEdit(roleId) {
   Object.assign(formData, data);
   openDialog();
 }
-
+const isSaving = ref(false);
 /**
  * 校验并提交角色表单
  *
  * 非自定义数据权限时丢弃部门 ID
  */
 async function handleSubmit() {
-  const valid = await roleFormRef.value?.validate().then(
-    () => true,
-    () => false,
-  );
-  if (!valid) return;
-
-  const submitData = { ...formData };
-  if (submitData.dataScope !== DATA_SCOPE_CUSTOM) {
-    submitData.deptIds = undefined;
-  }
-
-  loading.value = true;
+  if (isSaving.value) return;
+  isSaving.value = true;
   try {
+    const valid = await roleFormRef.value?.validate().catch(() => false);
+    if (!valid) return;
+    const submitData = { ...formData };
+    if (submitData.dataScope !== DATA_SCOPE_CUSTOM) {
+      submitData.deptIds = undefined;
+    }
     const roleId = formData.id;
     if (roleId) {
       await RoleAPI.update(roleId, submitData);
@@ -801,12 +721,11 @@ async function handleSubmit() {
       ElMessage.success("新增成功");
     }
     closeDialog();
-    fetchRoles(roleId);
+    void fetchData(roleId);
   } finally {
-    loading.value = false;
+    isSaving.value = false;
   }
 }
-
 /**
  * 删除角色，删除后右侧联动到剩余角色
  *
@@ -814,7 +733,6 @@ async function handleSubmit() {
  */
 async function handleDelete(roleId) {
   if (!roleId) return;
-
   try {
     await ElMessageBox.confirm("确认删除该角色?", "警告", {
       confirmButtonText: "确定",
@@ -825,38 +743,23 @@ async function handleDelete(roleId) {
     ElMessage.info("已取消删除");
     return;
   }
-
   loading.value = true;
   try {
     await RoleAPI.deleteByIds(roleId);
     ElMessage.success("删除成功");
-    fetchRoles();
+    void fetchData();
   } finally {
     loading.value = false;
   }
 }
-
 onMounted(() => {
-  fetchRoles();
+  void fetchData();
 });
 </script>
 
 <style lang="scss" scoped>
 .role-page {
   --page-aside-width: 280px;
-
-  &__footer {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    justify-content: space-between;
-    padding-top: 8px;
-  }
-
-  &__footer-total {
-    font-size: 12px;
-    color: var(--el-text-color-secondary);
-  }
 }
 
 .role-perm {
@@ -864,29 +767,6 @@ onMounted(() => {
     display: flex;
     flex-wrap: wrap;
     gap: 4px 16px;
-  }
-
-  &__header {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 12px;
-    align-items: center;
-    padding-bottom: 16px;
-    margin-bottom: 16px;
-    border-bottom: 1px solid var(--border-color);
-  }
-
-  &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    margin-left: auto;
-  }
-
-  // 类名控制宽度，UnoCSS 原子类会被按需注入的 .el-input 宽度覆盖
-  &__search {
-    width: 220px;
   }
 
   &__title {

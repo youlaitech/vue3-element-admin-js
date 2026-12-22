@@ -8,12 +8,13 @@
 
         <div class="layout-header__menu">
           <el-menu
+            ref="menuRef"
             mode="horizontal"
             :default-active="activeTopMenuPath"
             :background-color="useMenuColors ? variables['menu-background'] : undefined"
             :text-color="useMenuColors ? variables['menu-text'] : undefined"
             :active-text-color="useMenuColors ? variables['menu-active-text'] : undefined"
-            @select="handleTopMenuSelect"
+            @select="onTopMenuSelect"
           >
             <el-menu-item v-for="item in topMenuItems" :key="item.path" :index="item.path">
               <template v-if="item.meta">
@@ -34,7 +35,7 @@
 
     <div class="layout-container">
       <div
-        v-show="!appStore.contentFullscreen"
+        v-show="showSideMenu && !appStore.contentFullscreen"
         class="layout-sidebar"
         :class="{ 'is-collapsed': !isSidebarOpen }"
       >
@@ -74,24 +75,32 @@ import { useWindowSize } from "@vueuse/core";
 import { useLayout } from "../composables/useLayout";
 import { useMixMenu } from "../composables/useMixMenu";
 import { useAppStore, useSettingsStore } from "@/stores";
-import { translateRouteTitle } from "@/lang/utils";
+import { isExternal } from "@/utils";
 import { SidebarColor, ThemeMode } from "@/enums/settings";
-import BaseLayout from "../BaseLayout.vue";
-import variables from "@/styles/variables.module.scss";
-
 const { width } = useWindowSize();
 const appStore = useAppStore();
 const settingsStore = useSettingsStore();
 const { showTagsView, showLogo, isSidebarOpen, toggleSidebar } = useLayout();
 const {
   topMenuItems,
+  showSideMenu,
   activeSideMenuPath,
   activeTopMenuPath,
   sideMenuRoutes,
   resolvePath,
   handleTopMenuSelect,
 } = useMixMenu();
-
+const menuRef = ref();
+/**
+ * 外链菜单打开新页签后恢复当前顶部菜单高亮
+ */
+function onTopMenuSelect(menuPath) {
+  const external = isExternal(menuPath);
+  handleTopMenuSelect(menuPath);
+  if (external) {
+    void nextTick(() => menuRef.value?.updateActiveIndex(activeTopMenuPath.value));
+  }
+}
 const isLogoCollapsed = computed(() => width.value < 768);
 // 深色菜单配色
 // 暗色主题或经典蓝侧边栏时菜单区域使用深色背景与浅色文字，其他情况使用 Element Plus 默认配色
@@ -222,7 +231,8 @@ const useMenuColors = computed(
 }
 
 .layout-sidebar {
-  position: relative;
+  display: flex;
+  flex-direction: column;
   width: $sidebar-width;
   height: 100%;
   background-color: var(--menu-background);
@@ -236,7 +246,8 @@ const useMenuColors = computed(
   }
 
   :deep(.el-scrollbar) {
-    height: calc(100vh - $navbar-height - $sidebar-toggle-height);
+    flex: 1;
+    min-height: 0;
 
     .el-scrollbar__wrap {
       overflow-x: hidden !important;
@@ -253,9 +264,8 @@ const useMenuColors = computed(
   }
 
   &__toggle {
-    position: absolute;
-    bottom: 0;
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
     width: 100%;

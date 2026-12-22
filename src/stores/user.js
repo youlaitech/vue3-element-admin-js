@@ -1,29 +1,23 @@
-import { store } from "@/stores";
-
+import { store } from "@/stores/pinia";
 import AuthAPI from "@/api/auth";
 import UserAPI from "@/api/system/user";
-
 import { AuthStorage, authSessionRevision } from "@/utils/auth";
 import { usePermissionStoreHook } from "@/stores/permission";
 import { useDictStoreHook } from "@/stores/dict";
-import { useTagsViewStore } from "@/stores";
+import { useTagsViewStore } from "@/stores/tags-view";
 import router from "@/router";
-
 // 会话失效已处理，登录成功后复位
 let sessionExpired = false;
-
 /**
  * 创建未登录时的用户信息
  */
 const createEmptyUserInfo = () => ({ roles: [], perms: [] });
-
 /**
  * 管理用户资料、登录会话和令牌续期
  */
 export const useUserStore = defineStore("user", () => {
   const userInfo = ref(createEmptyUserInfo());
   const rememberMe = ref(AuthStorage.getRememberMe());
-
   /**
    * 登录
    */
@@ -33,7 +27,6 @@ export const useUserStore = defineStore("user", () => {
     AuthStorage.setTokens(accessToken, refreshToken, rememberMe.value);
     sessionExpired = false;
   }
-
   /**
    * 扫码登录：用票据换取会话令牌
    */
@@ -42,7 +35,6 @@ export const useUserStore = defineStore("user", () => {
     AuthStorage.setTokens(accessToken, refreshToken, false);
     sessionExpired = false;
   }
-
   let refreshPromise = null;
   // 新会话独立续期，不能等待上一账号尚未结束的任务
   watch(
@@ -52,13 +44,11 @@ export const useUserStore = defineStore("user", () => {
     },
     { flush: "sync" },
   );
-
   /**
    * 并发续期共享同一任务，完成后允许下一次续期
    */
   function refreshTokenOnce() {
     if (refreshPromise) return refreshPromise;
-
     const revision = authSessionRevision.value;
     const token = AuthStorage.getRefreshToken();
     /**
@@ -83,14 +73,12 @@ export const useUserStore = defineStore("user", () => {
     refreshPromise = pending;
     return pending;
   }
-
   /**
    * 等待进行中的续期；无续期时立即返回
    */
   function waitRefresh() {
     return refreshPromise ?? Promise.resolve();
   }
-
   /**
    * 读取并替换当前会话的用户快照
    */
@@ -104,7 +92,6 @@ export const useUserStore = defineStore("user", () => {
     userInfo.value = data;
     return data;
   }
-
   /**
    * 登出
    *
@@ -120,18 +107,15 @@ export const useUserStore = defineStore("user", () => {
       if (revision === authSessionRevision.value) resetAllState();
     }
   }
-
   /**
    * 重置凭证、路由和本地缓存
    */
   function resetAllState() {
     resetUserState();
-
     usePermissionStoreHook().resetRouter();
     useDictStoreHook().clearDictCache();
     void useTagsViewStore().delAllViews();
   }
-
   /**
    * 重置用户状态（仅用户模块内的，全局清理走 resetAllState）
    */
@@ -139,7 +123,6 @@ export const useUserStore = defineStore("user", () => {
     AuthStorage.clearAuth();
     userInfo.value = createEmptyUserInfo();
   }
-
   /**
    * 会话失效的统一出口：清空状态并静默跳转登录页
    *
@@ -148,7 +131,6 @@ export const useUserStore = defineStore("user", () => {
   async function redirectToLogin() {
     if (sessionExpired) return;
     sessionExpired = true;
-
     // 携带当前路由，登录成功后跳回；已在登录页时复用其 redirect，避免嵌套包裹
     const current = router.currentRoute.value;
     const redirect = current.path === "/login" ? current.query.redirect : current.fullPath;
@@ -156,22 +138,18 @@ export const useUserStore = defineStore("user", () => {
       path: "/login",
       query: redirect && !redirect.startsWith("/login") ? { redirect } : {},
     }).href;
-
     resetAllState();
     window.location.replace(loginHref);
   }
-
   /**
    * 刷新 token
    */
   async function doRefreshToken() {
     const currentRefreshToken = AuthStorage.getRefreshToken();
     const revision = authSessionRevision.value;
-
     if (!currentRefreshToken) {
       throw new Error("没有有效的刷新令牌");
     }
-
     const { accessToken, refreshToken: newRefreshToken } =
       await AuthAPI.refreshToken(currentRefreshToken);
     // 续期期间可能切换账号，旧结果不得覆盖新凭证
@@ -179,7 +157,22 @@ export const useUserStore = defineStore("user", () => {
     if (currentRefreshToken !== AuthStorage.getRefreshToken()) throw new Error("登录凭证已更新");
     AuthStorage.setTokens(accessToken, newRefreshToken, AuthStorage.getRememberMe(), true);
   }
-
+  let pendingPermissionRefresh = null;
+  /**
+   * 刷新权限：重新拉取用户信息并重建动态路由
+   */
+  async function refreshPermissions() {
+    if (pendingPermissionRefresh) return pendingPermissionRefresh;
+    pendingPermissionRefresh = (async () => {
+      try {
+        await fetchUserInfo();
+        await usePermissionStoreHook().reloadRoutes();
+      } finally {
+        pendingPermissionRefresh = null;
+      }
+    })();
+    return pendingPermissionRefresh;
+  }
   return {
     userInfo,
     rememberMe,
@@ -188,6 +181,7 @@ export const useUserStore = defineStore("user", () => {
     loginByQrCode,
     logout,
     fetchUserInfo,
+    refreshPermissions,
     resetAllState,
     resetUserState,
     isSessionExpired: () => sessionExpired,
@@ -196,7 +190,6 @@ export const useUserStore = defineStore("user", () => {
     waitRefresh,
   };
 });
-
 /**
  * 在组件外部使用 UserStore 的钩子函数
  *

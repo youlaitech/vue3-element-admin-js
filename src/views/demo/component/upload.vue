@@ -15,6 +15,7 @@
         tag="a"
         href="https://gitee.com/youlaiorg/vue3-element-admin/blob/master/src/views/demo/component/upload.vue"
         target="_blank"
+        rel="noopener noreferrer"
         type="primary"
         plain
         round
@@ -118,11 +119,9 @@
 </template>
 
 <script setup>
-import { Files, Link, Picture, PictureFilled } from "@element-plus/icons-vue";
 defineOptions({
   name: "Upload",
 });
-
 // 单图
 const picUrl = ref("https://s2.loli.net/2023/05/24/yNsxFC8rLHMZQcK.jpg");
 const picUrls = ref(["https://s2.loli.net/2023/05/24/yNsxFC8rLHMZQcK.jpg"]);

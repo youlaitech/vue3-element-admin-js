@@ -1,6 +1,6 @@
 <template>
   <el-dropdown trigger="click" @command="handleLanguageChange">
-    <div class="i-svg:language" :class="size" />
+    <div class="i-svg:language" :class="size" :aria-label="t('login.languageToggle')" />
     <template #dropdown>
       <el-dropdown-menu>
         <el-dropdown-item
@@ -19,17 +19,13 @@
 <script setup>
 import { useAppStore } from "@/stores/app";
 import { LanguageEnum } from "@/enums/settings";
-
-/**
- * 语言切换：中英文切换入口
- */
+// 语言切换：中英文切换入口
 defineProps({
   size: {
     type: String,
     required: false,
   },
 });
-
 const langOptions = [
   { label: "中文", value: LanguageEnum.ZH_CN },
   { label: "English", value: LanguageEnum.EN },

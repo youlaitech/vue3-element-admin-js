@@ -26,7 +26,6 @@ import { ref } from "vue";
 import DeptAPI from "@/api/system/dept";
 import RoleAPI from "@/api/system/role";
 import UserAPI from "@/api/system/user";
-
 // 部门、角色选项供搜索区和表单共用
 const departments = ref([]);
 const roles = ref([]);
@@ -41,7 +40,6 @@ void DeptAPI.getOptions()
     departments.value = value;
   })
   .catch(() => undefined);
-
 // 搜索区字段
 const searchConfig = {
   fields: [
@@ -82,7 +80,6 @@ const searchConfig = {
     },
   ],
 };
-
 // 列表配置
 const tableConfig = {
   permissionPrefix: "sys:user",
@@ -93,7 +90,7 @@ const tableConfig = {
   exportFile: UserAPI.export,
   importTemplate: UserAPI.downloadTemplate,
   toolbarActions: ["create", "delete", "import", "export"],
-  tableTools: ["refresh", "columns", "search"],
+  tableTools: ["refresh", "search"],
   columns: [
     { type: "selection", width: 50 },
     { prop: "id", label: "编号", show: false },
@@ -154,11 +151,10 @@ const tableConfig = {
     },
   ],
 };
-
 // 表单配置
 const formConfig = {
   title: ({ mode }) => ({ create: "新增用户", edit: "编辑用户", view: "查看用户" })[mode],
-  dialog: { width: 560 },
+  dialog: { width: "600px" },
   /**
    * 保存用户，更新目标使用打开表单时的主键
    */
@@ -229,7 +225,6 @@ const formConfig = {
     },
   ],
 };
-
 /**
  * 加载编辑和查看所需的用户详情
  */

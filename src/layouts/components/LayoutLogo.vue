@@ -12,8 +12,6 @@
 </template>
 
 <script setup>
-import { appConfig } from "@/settings";
-import logo from "@/assets/images/logo.png";
 defineProps({
   collapse: {
     type: Boolean,
@@ -43,8 +41,8 @@ defineProps({
 
   &__title {
     flex-shrink: 0;
-    margin-left: 10px;
-    font-size: 15px;
+    margin-left: 7px;
+    font-size: 14px;
     font-weight: 600;
     color: $sidebar-logo-text-color;
     letter-spacing: 0.01em;

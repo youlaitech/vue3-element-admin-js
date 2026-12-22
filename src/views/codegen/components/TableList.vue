@@ -1,26 +1,9 @@
 <template>
-  <el-card class="page-search" shadow="never">
-    <el-form ref="queryFormRef" :model="params" :inline="true">
-      <el-form-item prop="keywords" label="关键字">
-        <el-input
-          v-model="params.keywords"
-          placeholder="表名"
-          clearable
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" @click="handleQuery">
-          <template #icon><Search /></template>
-          搜索
-        </el-button>
-        <el-button @click="handleResetQuery">
-          <template #icon><Refresh /></template>
-          重置
-        </el-button>
-      </el-form-item>
-    </el-form>
-  </el-card>
+  <SearchForm ref="searchFormRef" :model="params" @search="handleQuery" @reset="handleResetQuery">
+    <el-form-item prop="keywords" label="关键字">
+      <el-input v-model="params.keywords" placeholder="表名" clearable />
+    </el-form-item>
+  </SearchForm>
 
   <el-card class="page-content" shadow="never">
     <div class="page-table-wrapper">
@@ -64,32 +47,25 @@
       </el-table>
     </div>
 
-    <pagination
+    <Pagination
       v-if="total > 0"
-      v-model:total="total"
-      v-model:page="params.pageNum"
-      v-model:limit="params.pageSize"
-      @pagination="fetchData"
+      v-model:current-page="params.pageNum"
+      v-model:page-size="params.pageSize"
+      :total="total"
+      @change="fetchData"
     />
   </el-card>
 </template>
 
 <script setup>
 import { onMounted } from "vue";
-import { MagicStick, Refresh, RefreshLeft, Search } from "@element-plus/icons-vue";
-import { ElMessage, ElMessageBox } from "element-plus";
-
 import GeneratorAPI from "@/api/codegen";
 import { usePageTable } from "@/composables";
-
 // 表已配置代码生成（1:是;0:否）
 const TABLE_CONFIGURED = 1;
-
 // 上抛生成与重置配置操作
 const emit = defineEmits(["generate", "reset-config"]);
-
-const queryFormRef = ref();
-
+const searchFormRef = ref();
 // ── 分页表格状态 ────────────────────────────────────────────
 const { loading, list, total, params, fetchData, handleQuery, handleResetQuery } = usePageTable({
   initialParams: {
@@ -97,9 +73,8 @@ const { loading, list, total, params, fetchData, handleQuery, handleResetQuery }
     pageSize: 10,
   },
   request: GeneratorAPI.getTablePage,
-  onBeforeReset: () => queryFormRef.value?.resetFields(),
+  onBeforeReset: () => searchFormRef.value?.resetFields(),
 });
-
 /**
  * 重置指定表的代码生成配置
  *
@@ -111,16 +86,13 @@ async function handleResetConfig(tableName) {
   } catch {
     return;
   }
-
   await GeneratorAPI.resetGenConfig(tableName);
   ElMessage.success("重置成功");
-  handleQuery();
+  void handleQuery();
 }
-
 onMounted(() => {
-  handleQuery();
+  void handleQuery();
 });
-
 /**
  * 暴露查询与重置能力供父组件调用
  */

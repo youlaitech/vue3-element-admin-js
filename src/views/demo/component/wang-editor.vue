@@ -6,6 +6,7 @@
       tag="a"
       href="https://gitee.com/youlaiorg/vue3-element-admin/blob/master/src/views/demo/component/wang-editor.vue"
       target="_blank"
+      rel="noopener noreferrer"
       link
       type="info"
       size="small"
@@ -22,15 +23,9 @@
 </template>
 
 <script setup>
-import { Link } from "@element-plus/icons-vue";
 defineOptions({
   name: "WangEditor",
 });
-
-// 必须显式导入：页面文件名 wang-editor.vue 与标签 <WangEditor> 同名，会触发 Vue 隐式自引用
-// （自动导入对同名组件不生效，运行时解析到页面自身 → 递归栈溢出白屏）
-import WangEditor from "@/components/WangEditor/index.vue";
-
 const value = ref("初始化内容");
 </script>
 

@@ -1,52 +1,31 @@
 <template>
   <div class="page-container">
-    <el-card ref="tableWrapperRef" class="page-content" shadow="never">
-      <div class="page-filter">
-        <el-form ref="queryFormRef" :model="params" :inline="true">
-          <el-form-item label="关键字" prop="keywords">
-            <el-input
-              v-model="params.keywords"
-              placeholder="请输入配置键\配置名称"
-              clearable
-              @keyup.enter="handleQuery"
-            />
-          </el-form-item>
-
-          <el-form-item>
-            <el-button type="primary" @click="handleQuery">搜索</el-button>
-            <el-button @click="handleResetQuery">重置</el-button>
-          </el-form-item>
-        </el-form>
-      </div>
-
-      <div class="page-toolbar">
-        <div class="page-toolbar__left">
-          <el-button
-            v-hasPerm="['sys:config:create']"
-            type="primary"
-            :disabled="isSaving || deletingId !== undefined"
-            @click="openDialog()"
-          >
-            新增
-          </el-button>
-          <el-button v-hasPerm="['sys:config:refresh']" type="warning" @click="refreshCache">
-            刷新缓存
-          </el-button>
-        </div>
-        <div class="page-toolbar__right">
-          <el-tooltip content="刷新" placement="top">
-            <el-button class="page-icon-btn" @click="handleQuery">
-              <el-icon><Refresh /></el-icon>
-            </el-button>
-          </el-tooltip>
-          <el-tooltip content="全屏" placement="top">
-            <el-button class="page-icon-btn" @click="toggleFullscreen">
-              <el-icon><FullScreen /></el-icon>
-            </el-button>
-          </el-tooltip>
-        </div>
-      </div>
-
+    <SearchForm ref="searchFormRef" :model="params" @search="handleQuery" @reset="handleResetQuery">
+      <el-form-item prop="keywords">
+        <el-input
+          v-model="params.keywords"
+          placeholder="搜索配置键或配置名称"
+          aria-label="搜索配置键或配置名称"
+          :prefix-icon="Search"
+          clearable
+        />
+      </el-form-item>
+    </SearchForm>
+    <el-card ref="tableWrapperRef" class="page-content page-content--flush" shadow="never">
+      <TableToolbar :loading="loading" @refresh="handleQuery" @toggle-fullscreen="toggleFullscreen">
+        <el-button
+          v-hasPerm="['sys:config:create']"
+          :icon="Plus"
+          type="primary"
+          :disabled="isSaving || deletingId !== undefined"
+          @click="openDialog()"
+        >
+          新增配置
+        </el-button>
+        <el-button v-hasPerm="['sys:config:refresh']" plain @click="refreshCache">
+          刷新缓存
+        </el-button>
+      </TableToolbar>
       <div class="page-table-wrapper">
         <el-table
           v-loading="loading"
@@ -57,10 +36,10 @@
           border
         >
           <el-table-column type="index" label="序号" width="60" />
-          <el-table-column key="configName" label="配置名称" prop="configName" min-width="100" />
-          <el-table-column key="configKey" label="配置键" prop="configKey" min-width="100" />
-          <el-table-column key="configValue" label="配置值" prop="configValue" min-width="100" />
-          <el-table-column key="remark" label="描述" prop="remark" min-width="100" />
+          <el-table-column label="配置名称" prop="configName" min-width="100" />
+          <el-table-column label="配置键" prop="configKey" min-width="100" />
+          <el-table-column label="配置值" prop="configValue" min-width="100" />
+          <el-table-column label="描述" prop="remark" min-width="100" />
           <el-table-column fixed="right" label="操作" width="220">
             <template #default="scope">
               <el-button
@@ -89,12 +68,12 @@
         </el-table>
       </div>
 
-      <pagination
+      <Pagination
         v-if="total > 0"
-        v-model:total="total"
-        v-model:page="params.pageNum"
-        v-model:limit="params.pageSize"
-        @pagination="fetchData"
+        v-model:current-page="params.pageNum"
+        v-model:page-size="params.pageSize"
+        :total="total"
+        @change="fetchData"
       />
     </el-card>
 
@@ -143,6 +122,7 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
+          <el-button :disabled="isSaving" @click="closeDialog">取消</el-button>
           <el-button
             type="primary"
             :loading="isSaving"
@@ -151,7 +131,6 @@
           >
             确定
           </el-button>
-          <el-button :disabled="isSaving" @click="closeDialog">取消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -159,35 +138,26 @@
 </template>
 
 <script setup>
-import { ElMessage, ElMessageBox } from "element-plus";
-import { Refresh, FullScreen } from "@element-plus/icons-vue";
-
 import ConfigAPI from "@/api/system/config";
 import { usePageTable } from "@/composables";
-
 defineOptions({
   name: "Config",
   inheritAttrs: false,
 });
-
 const tableWrapperRef = ref(null);
 const { toggle: toggleFullscreen } = useFullscreen(tableWrapperRef);
-
-const queryFormRef = ref();
+const searchFormRef = ref();
 const dataFormRef = ref();
-
 const { loading, list, total, params, fetchData, handleQuery, handleResetQuery } = usePageTable({
   initialParams: { pageNum: 1, pageSize: 10, keywords: "" },
   request: ConfigAPI.getPage,
-  onBeforeReset: () => queryFormRef.value?.resetFields(),
+  onBeforeReset: () => searchFormRef.value?.resetFields(),
 });
-
 const dialogState = reactive({ title: "", visible: false });
 const hasFormLoadError = ref(false);
 const isSaving = ref(false);
 const deletingId = ref();
 let formRevision = 0;
-
 const initialFormData = {
   id: undefined,
   configName: "",
@@ -196,13 +166,11 @@ const initialFormData = {
   remark: "",
 };
 const formData = reactive({ ...initialFormData });
-
 const rules = {
   configName: [{ required: true, message: "请输入系统配置名称", trigger: "blur" }],
   configKey: [{ required: true, message: "请输入系统配置编码", trigger: "blur" }],
   configValue: [{ required: true, message: "请输入系统配置值", trigger: "blur" }],
 };
-
 /**
  * 加载详情后打开，避免表单二次填充
  */
@@ -213,13 +181,11 @@ async function openDialog(id) {
   Object.assign(formData, initialFormData);
   dataFormRef.value?.clearValidate();
   hasFormLoadError.value = false;
-  dialogState.title = isEdit ? "修改系统配置" : "新增系统配置";
-
+  dialogState.title = isEdit ? "编辑系统配置" : "新增系统配置";
   if (!isEdit) {
     dialogState.visible = true;
     return;
   }
-
   try {
     const data = await ConfigAPI.getFormData(id);
     if (revision === formRevision) Object.assign(formData, data, { id });
@@ -229,12 +195,10 @@ async function openDialog(id) {
     if (revision === formRevision) dialogState.visible = true;
   }
 }
-
 const refreshCache = useDebounceFn(async () => {
   await ConfigAPI.refreshCache();
   ElMessage.success("刷新成功");
 }, 1000);
-
 /**
  * 校验并提交系统配置表单
  */
@@ -245,7 +209,6 @@ async function handleSubmit() {
   try {
     const valid = await dataFormRef.value?.validate().catch(() => false);
     if (!valid || revision !== formRevision) return;
-
     const data = { ...formData };
     const id = data.id;
     if (id) {
@@ -256,12 +219,11 @@ async function handleSubmit() {
       ElMessage.success("新增成功");
     }
     closeDialog();
-    await handleResetQuery().catch(() => undefined);
+    await (id ? fetchData() : handleQuery());
   } finally {
     isSaving.value = false;
   }
 }
-
 /**
  * 关闭弹窗并重置表单
  */
@@ -272,7 +234,6 @@ function closeDialog() {
   Object.assign(formData, initialFormData);
   dataFormRef.value?.clearValidate();
 }
-
 /**
  * 删除系统配置
  */
@@ -289,20 +250,18 @@ async function handleDelete(id) {
       () => false,
     );
     if (!confirmed) return;
-
     await ConfigAPI.deleteById(id);
     ElMessage.success("删除成功");
-    await handleResetQuery().catch(() => undefined);
+    if (list.value.length === 1 && params.pageNum > 1) params.pageNum--;
+    await fetchData();
   } finally {
     deletingId.value = undefined;
   }
 }
-
 onScopeDispose(() => {
   formRevision += 1;
 });
-
 onMounted(() => {
-  handleQuery();
+  void handleQuery();
 });
 </script>

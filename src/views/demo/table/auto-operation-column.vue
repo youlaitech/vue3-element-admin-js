@@ -6,6 +6,7 @@
       tag="a"
       href="https://gitee.com/youlaiorg/vue3-element-admin/blob/master/src/views/demo/table/auto-operation-column.vue"
       target="_blank"
+      rel="noopener noreferrer"
       link
       type="info"
       size="small"
@@ -52,11 +53,9 @@
 </template>
 
 <script setup>
-import { Link } from "@element-plus/icons-vue";
 defineOptions({
   name: "AutoOperationColumn",
 });
-
 const checked1 = ref(true);
 const checked2 = ref(false);
 const checked3 = ref(false);

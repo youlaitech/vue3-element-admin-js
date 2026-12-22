@@ -1,4 +1,5 @@
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { useNoticeDetail, notifyNoticeRead } from "@/composables/useNoticeDetail";
 import NoticeAPI from "@/api/system/notice";
 import { useRealtime } from "@/composables/useRealtime";
 import router from "@/router";
@@ -12,8 +13,7 @@ export function useNotice() {
   const list = ref([]);
   const unreadTotal = ref(0);
   const activeStatus = ref(0);
-  const detail = ref(null);
-  const dialogVisible = ref(false);
+  const { detail, dialogVisible, readNotice, closeDetail } = useNoticeDetail(scheduleRefresh);
   const emptyText = computed(() => (activeStatus.value === 0 ? "暂无未读消息" : "暂无已读消息"));
   let refreshPromise = null;
   let refreshRequested = false;
@@ -94,35 +94,25 @@ export function useNotice() {
       });
   }
   /**
-   * 打开通知详情并刷新阅读状态
-   */
-  async function read(id) {
-    const revision = authSessionRevision.value;
-    const data = await NoticeAPI.getDetail(id);
-    if (disposed || revision !== authSessionRevision.value) return;
-    detail.value = data;
-    dialogVisible.value = true;
-    await refresh();
-  }
-  /**
    * 将全部通知标为已读并刷新列表
    */
-  async function readAll() {
+  async function markAllAsRead() {
     if (unreadTotal.value <= 0) return;
+    const session = authSessionRevision.value;
     await NoticeAPI.readAll();
-    await refresh();
+    if (session !== authSessionRevision.value) return;
+    notifyNoticeRead();
     ElMessage.success("已全部标记为已读");
   }
   /**
    * 进入我的通知页面
    */
-  function goMore() {
+  function goToNoticeList() {
     void router.push({ name: "MyNotice" });
   }
   onNoticeChange((message) => {
     if (message?.payload.action === "revoked" && detail.value?.id === message.payload.noticeId) {
-      detail.value = null;
-      dialogVisible.value = false;
+      closeDetail();
     }
     if (message?.payload.action === "published") {
       ElNotification({
@@ -148,8 +138,8 @@ export function useNotice() {
     fetchList,
     switchStatus,
     refresh,
-    read,
-    readAll,
-    goMore,
+    readNotice,
+    markAllAsRead,
+    goToNoticeList,
   };
 }

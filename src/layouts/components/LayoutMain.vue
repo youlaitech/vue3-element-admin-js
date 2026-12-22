@@ -19,27 +19,21 @@
 <script setup>
 import { useSettingsStore, useTagsViewStore } from "@/stores";
 import variables from "@/styles/variables.module.scss";
-import Error404 from "@/views/internal/error/404.vue";
-
+import Error404 from "@/views/common/error/404.vue";
 const { cachedViews } = toRefs(useTagsViewStore());
-
 const settingsStore = useSettingsStore();
-
 const wrapperMap = new Map();
 /**
  * 解析当前路由要渲染的组件
  */
 const currentComponent = (component, route) => {
   if (!component) return;
-
   // 仅缓存页需要按 fullPath 命名的包装层，其余直接渲染以保留 HMR 边界
   if (!route.meta?.keepAlive) {
     return component;
   }
-
   const { fullPath: componentName } = route;
   let wrapper = wrapperMap.get(componentName);
-
   if (!wrapper) {
     wrapper = {
       name: componentName,
@@ -47,24 +41,21 @@ const currentComponent = (component, route) => {
         try {
           return h(component);
         } catch (error) {
-          console.error(`Error rendering component for route: ${componentName}`, error);
+          console.error(`路由组件渲染失败：${componentName}`, error);
           return h(Error404);
         }
       },
     };
     wrapperMap.set(componentName, wrapper);
   }
-
   if (wrapperMap.size > 100) {
     const firstKey = wrapperMap.keys().next().value;
     if (firstKey) {
       wrapperMap.delete(firstKey);
     }
   }
-
   return h(wrapper);
 };
-
 const appMainHeight = computed(() => {
   if (settingsStore.showTagsView) {
     return `calc(100vh - ${variables["navbar-height"]} - ${variables["tags-view-height"]})`;
@@ -72,7 +63,6 @@ const appMainHeight = computed(() => {
     return `calc(100vh - ${variables["navbar-height"]})`;
   }
 });
-
 const transitionName = computed(() => {
   return settingsStore.pageSwitchingAnimation ?? "";
 });

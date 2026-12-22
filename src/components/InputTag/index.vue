@@ -29,14 +29,8 @@
 const inputValue = ref("");
 const inputVisible = ref(false);
 const inputRef = ref();
-const tags = defineModel({
-  type: Array,
-  default: () => [],
-});
-
-/**
- * 标签输入框：回车新增标签
- */
+const tags = defineModel({ type: Array });
+// 标签输入框：回车新增标签
 defineProps({
   config: {
     type: Object,
@@ -47,7 +41,6 @@ defineProps({
     }),
   },
 });
-
 /**
  * 删除一个标签
  */
@@ -57,15 +50,13 @@ const handleClose = (tag) => {
     tags.value = [...newTags];
   }
 };
-
 /**
  * 显示标签输入框并聚焦
  */
 const showInput = () => {
   inputVisible.value = true;
-  nextTick(() => inputRef.value?.focus());
+  void nextTick(() => inputRef.value?.focus());
 };
-
 /**
  * 确认输入的标签并追加到列表
  */

@@ -6,6 +6,7 @@
       tag="a"
       href="https://gitee.com/youlaiorg/vue3-element-admin/blob/master/src/views/demo/component/table-select/index.vue"
       target="_blank"
+      rel="noopener noreferrer"
       link
       type="info"
       size="small"
@@ -27,14 +28,10 @@
 </template>
 
 <script setup>
-import { Link } from "@element-plus/icons-vue";
 defineOptions({
   name: "TableSelect",
 });
-
 import { useDictStore } from "@/stores";
-import selectConfig from "./config/select";
-
 const dictStore = useDictStore();
 const selectedUser = ref();
 /**
@@ -43,7 +40,6 @@ const selectedUser = ref();
 function handleConfirm(data) {
   selectedUser.value = data[0];
 }
-
 const text = computed(() => {
   const dictData = dictStore.getDictItems("gender");
   const genderLabel = dictData.find(

@@ -1,6 +1,6 @@
 <template>
   <el-dropdown trigger="click" @command="handleThemeChange">
-    <el-icon :size="20">
+    <el-icon :size="20" :aria-label="t('login.themeToggle')">
       <component :is="currentThemeIcon" />
     </el-icon>
     <template #dropdown>
@@ -24,7 +24,6 @@
 import { useSettingsStore } from "@/stores";
 import { ThemeMode } from "@/enums";
 import { Moon, Sunny, Monitor } from "@element-plus/icons-vue";
-
 const { t } = useI18n();
 const settingsStore = useSettingsStore();
 const themeList = [
@@ -39,7 +38,6 @@ const currentThemeIcon = computed(() => {
   }
   return settingsStore.resolvedTheme === ThemeMode.DARK ? Moon : Sunny;
 });
-
 /**
  * 切换主题模式
  */

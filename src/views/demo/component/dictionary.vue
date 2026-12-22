@@ -6,6 +6,7 @@
       tag="a"
       href="https://gitee.com/youlaiorg/vue3-element-admin/blob/master/src/views/demo/component/dictionary.vue"
       target="_blank"
+      rel="noopener noreferrer"
       link
       type="info"
       size="small"
@@ -46,11 +47,9 @@
 </template>
 
 <script setup>
-import { Link } from "@element-plus/icons-vue";
 defineOptions({
   name: "DictDemo",
 });
-
 const stringValue = ref("1"); // 性别(值为 String)
 const numberValue = ref(1); // 性别(值为 Number)
 const arrayValue = ref(["1", "2"]); // 性别(值为 Array)

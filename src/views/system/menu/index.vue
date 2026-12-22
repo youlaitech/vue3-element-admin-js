@@ -1,55 +1,53 @@
 <template>
   <div class="page-container">
-    <el-card ref="tableWrapperRef" class="page-content" shadow="never">
-      <div class="page-filter">
-        <el-form ref="queryFormRef" :model="queryParams" :inline="true">
-          <el-form-item label="关键字" prop="keywords">
-            <el-input
-              v-model="queryParams.keywords"
-              placeholder="菜单名称"
-              clearable
-              @keyup.enter="handleQuery"
-            />
-          </el-form-item>
+    <SearchForm
+      ref="searchFormRef"
+      :model="queryParams"
+      @search="handleQuery"
+      @reset="handleResetQuery"
+    >
+      <el-form-item prop="keywords">
+        <el-input
+          v-model="queryParams.keywords"
+          placeholder="搜索菜单名称"
+          aria-label="搜索菜单名称"
+          :prefix-icon="Search"
+          clearable
+        />
+      </el-form-item>
+    </SearchForm>
+    <el-card ref="tableWrapperRef" class="page-content page-content--flush" shadow="never">
+      <TableToolbar
+        :loading="listLoading"
+        @refresh="handleQuery"
+        @toggle-fullscreen="toggleFullscreen"
+      >
+        <el-button
+          v-hasPerm="['sys:menu:create']"
+          :icon="Plus"
+          type="primary"
+          @click="openDialog()"
+        >
+          新增菜单
+        </el-button>
 
-          <el-form-item>
-            <el-button type="primary" @click="handleQuery">搜索</el-button>
-            <el-button @click="handleResetQuery">重置</el-button>
-          </el-form-item>
-        </el-form>
-      </div>
-
-      <div class="page-toolbar">
-        <div class="page-toolbar__left">
-          <el-button v-hasPerm="['sys:menu:create']" type="primary" @click="openDialog()">
-            新增菜单
-          </el-button>
-        </div>
-        <div class="page-toolbar__right">
+        <template #actions>
           <el-tooltip :content="expandAll ? '折叠全部' : '展开全部'" placement="top">
-            <el-button class="page-icon-btn" @click="toggleExpandAll">
+            <el-button
+              class="icon-btn"
+              :aria-label="expandAll ? '折叠全部' : '展开全部'"
+              @click="toggleExpandAll"
+            >
               <span v-if="expandAll" class="i-svg:checkbox-indeterminate" />
               <span v-else class="i-svg:add-box" />
             </el-button>
           </el-tooltip>
-          <el-divider class="page-toolbar__divider" direction="vertical" />
-          <el-tooltip content="刷新" placement="top">
-            <el-button class="page-icon-btn" @click="handleQuery">
-              <el-icon><Refresh /></el-icon>
-            </el-button>
-          </el-tooltip>
-          <el-tooltip content="全屏" placement="top">
-            <el-button class="page-icon-btn" @click="toggleFullscreen">
-              <el-icon><FullScreen /></el-icon>
-            </el-button>
-          </el-tooltip>
-        </div>
-      </div>
-
+        </template>
+      </TableToolbar>
       <div class="page-table-wrapper">
         <el-table
           ref="tableRef"
-          v-loading="listLoading"
+          v-loading="listLoading || dialogLoading"
           class="page-table"
           border
           row-key="id"
@@ -127,11 +125,11 @@
           <el-table-column
             label="权限标识"
             align="center"
-            width="200"
+            width="170"
             show-overflow-tooltip
             prop="perm"
           />
-          <el-table-column v-if="showMenuScope" label="范围" align="center" width="100">
+          <el-table-column v-if="showMenuScope" label="范围" align="center" width="80">
             <template #default="scope">
               <el-tag v-if="scope.row.scope === MenuScopeEnum.PLATFORM" type="danger">平台</el-tag>
               <el-tag v-else type="success">业务</el-tag>
@@ -144,8 +142,8 @@
               <el-tag v-else type="info">隐藏</el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="排序" align="center" width="80" prop="sort" />
-          <el-table-column fixed="right" align="center" label="操作" width="220">
+          <el-table-column label="排序" align="center" width="64" prop="sort" />
+          <el-table-column fixed="right" align="center" label="操作" width="194">
             <template #default="scope">
               <el-button
                 v-if="
@@ -189,6 +187,9 @@
       v-model="dialogState.visible"
       :title="dialogState.title"
       size="min(90vw, 600px)"
+      :close-on-click-modal="!saving"
+      :close-on-press-escape="!saving"
+      :show-close="!saving"
       @close="resetForm"
     >
       <el-form
@@ -308,7 +309,7 @@
             />
             <div v-if="fullRoutePath" class="menu-form__tip">
               访问地址
-              <span class="menu-form__path">{{ fullRoutePath }}</span>
+              <span class="text-primary">{{ fullRoutePath }}</span>
             </div>
           </div>
         </el-form-item>
@@ -346,17 +347,12 @@
                 placeholder="system/user/index"
                 @blur="handleComponentBlur"
               />
-              <el-button
-                class="menu-form__switch"
-                link
-                type="primary"
-                @click="toggleComponentManual"
-              >
+              <el-button class="flex-none" link type="primary" @click="toggleComponentManual">
                 {{ componentManual ? "列表选择" : "手动输入" }}
               </el-button>
             </div>
             <div v-if="formData.component" class="menu-form__tip">
-              <span class="menu-form__path">{{ componentFilePath }}</span>
+              <span class="text-primary">{{ componentFilePath }}</span>
             </div>
           </div>
         </el-form-item>
@@ -468,13 +464,13 @@
 
                   <el-icon
                     v-if="index === formData.params.length - 1"
-                    class="menu-param-row__action is-add"
+                    class="cursor-pointer is-add"
                     @click="formData.params.push({ key: '', value: '' })"
                   >
                     <CirclePlusFilled />
                   </el-icon>
                   <el-icon
-                    class="menu-param-row__action is-delete"
+                    class="cursor-pointer is-delete"
                     @click="formData.params.splice(index, 1)"
                   >
                     <DeleteFilled />
@@ -493,7 +489,7 @@
                 <el-input
                   v-if="formData.generateCrudButtons"
                   v-model="formData.buttonPermPrefix"
-                  class="menu-form__prefix"
+                  class="mt-2"
                   placeholder="权限前缀，如 sys:user"
                   @input="permPrefixAuto = false"
                 />
@@ -505,8 +501,8 @@
 
       <template #footer>
         <div class="dialog-footer">
+          <el-button :disabled="saving" @click="closeDialog">取消</el-button>
           <el-button type="primary" :loading="saving" @click="handleSubmit">确定</el-button>
-          <el-button @click="closeDialog">取消</el-button>
         </div>
       </template>
     </el-drawer>
@@ -515,29 +511,9 @@
 
 <script setup>
 import { useFullscreen } from "@vueuse/core";
-import { ElMessage, ElMessageBox } from "element-plus";
-import {
-  CirclePlusFilled,
-  DeleteFilled,
-  Document,
-  FolderOpened,
-  FullScreen,
-  Key,
-  Link,
-  Position,
-  QuestionFilled,
-  Refresh,
-} from "@element-plus/icons-vue";
-import { resolveEpIcon } from "@/utils/ep-icons";
-
+import { Document, FolderOpened, Key, Link } from "@element-plus/icons-vue";
 import MenuAPI from "@/api/system/menu";
-import {
-  filterPageComponent,
-  isViewComponent,
-  normalizeViewPath,
-  pageComponentTree,
-} from "@/router/views";
-import { appConfig } from "@/settings";
+import { isViewComponent, normalizeViewPath } from "@/router/view-registry";
 import { usePermissionStore } from "@/stores/permission";
 import { CommonStatus, MenuScopeEnum, MenuTypeEnum } from "@/enums";
 import { isTenantEnabled } from "@/utils/tenant";
@@ -554,46 +530,47 @@ import {
   resolveSiblingPermModule,
   toMenuOptions,
 } from "./utils/menu-tree";
+import { buildMenuPayload } from "./utils/menu-form";
 import { useMenuAiFill } from "./composables/useMenuAiFill";
-
 defineOptions({
   name: "SysMenu",
   inheritAttrs: false,
 });
-
 const MENU_TYPE_OPTIONS = [
   { value: MenuTypeEnum.MENU, label: "页面", icon: Document },
   { value: MenuTypeEnum.CATALOG, label: "分组目录", icon: FolderOpened },
   { value: MenuTypeEnum.EXTERNAL, label: "外链", icon: Link },
   { value: MenuTypeEnum.BUTTON, label: "按钮权限", icon: Key },
 ];
-
 const tableWrapperRef = ref(null);
 const { toggle: toggleFullscreen } = useFullscreen(tableWrapperRef);
-
-const queryFormRef = ref();
+const searchFormRef = ref();
 const menuFormRef = ref();
-
 const listLoading = ref(false);
 const saving = ref(false);
 const deletingId = ref(null);
 let listSequence = 0;
+let dialogSequence = 0;
+const dialogLoading = ref(false);
+function invalidateDialog() {
+  dialogSequence++;
+  dialogLoading.value = false;
+}
+onDeactivated(invalidateDialog);
+onBeforeUnmount(invalidateDialog);
 const list = ref([]);
 const tableRef = ref();
 // 是否展开全部菜单层级，默认折叠只显示顶级菜单
 const expandAll = ref(false);
 const queryParams = reactive({ keywords: "" });
-
 const dialogState = reactive({
   title: "新增菜单",
   visible: false,
 });
-
 // 同级页面已有按钮的权限模块名，用于推导按钮权限前缀
 const siblingPermModule = ref("");
 // 按钮权限前缀是否由自动推导填入，用户手改后不再跟随访问路径
 const permPrefixAuto = ref(false);
-
 // 全量菜单树，供上级菜单选项、排序推算与层级校验使用
 const parentMenuTree = ref([]);
 const componentManual = ref(false);
@@ -603,7 +580,6 @@ const externalMode = ref("blank");
 const ADVANCED_PANEL = "advanced";
 // 已展开的高级设置面板，默认展开
 const advancedPanels = ref([ADVANCED_PANEL]);
-
 const initialFormData = {
   parentId: "0",
   visible: CommonStatus.ENABLED,
@@ -613,9 +589,7 @@ const initialFormData = {
   params: [],
   generateCrudButtons: false,
 };
-
 const formData = reactive({ ...initialFormData });
-
 // AI 推断：派生状态以 getter 传入保持响应式
 const { aiLoading, aiFilledTip, aiTip, handleAiFill, handleAiUndo, clearAiFill } = useMenuAiFill({
   formData,
@@ -625,39 +599,25 @@ const { aiLoading, aiFilledTip, aiTip, handleAiFill, handleAiUndo, clearAiFill }
   derivedRouteName: () => derivedRouteName.value,
   clearValidate: (fields) => void nextTick(() => menuFormRef.value?.clearValidate(fields)),
 });
-
-// 上级菜单选项，顶级节点下挂完整菜单树
 // AI 推断按钮的提示文案，未填名称时说明置灰原因
+// 上级菜单选项，顶级节点下挂完整菜单树
 const menuOptions = computed(() => [
   { value: "0", label: "顶级菜单", children: toMenuOptions(parentMenuTree.value) },
 ]);
-
 // 多租户关闭时隐藏菜单范围字段
 const showMenuScope = computed(() => isTenantEnabled());
-
 const isEditing = computed(() => Boolean(formData.id));
-
 const isTopLevel = computed(() => !formData.parentId || formData.parentId === "0");
-
 const isCatalog = computed(() => formData.type === MenuTypeEnum.CATALOG);
-
 const isPage = computed(() => formData.type === MenuTypeEnum.MENU);
-
 const isExternal = computed(() => formData.type === MenuTypeEnum.EXTERNAL);
-
 const isButton = computed(() => formData.type === MenuTypeEnum.BUTTON);
-
 // 系统内嵌外链需要一个内部路由承载 iframe 页面
 const isEmbeddedExternal = computed(() => isExternal.value && externalMode.value === "iframe");
-
 const showRoutePath = computed(() => isCatalog.value || isPage.value || isEmbeddedExternal.value);
-
 const showKeepAlive = computed(() => isPage.value || isEmbeddedExternal.value);
-
 const showRouteName = computed(() => showKeepAlive.value && isStatusEnabled(formData.keepAlive));
-
 const showAdvanced = computed(() => showKeepAlive.value || isCatalog.value);
-
 // 按钮权限只能挂在页面下；已有菜单的类型不可修改
 const typeOptions = computed(() => {
   if (isEditing.value) return MENU_TYPE_OPTIONS;
@@ -665,23 +625,18 @@ const typeOptions = computed(() => {
     ? MENU_TYPE_OPTIONS.filter((item) => item.value === MenuTypeEnum.BUTTON)
     : MENU_TYPE_OPTIONS.filter((item) => item.value !== MenuTypeEnum.BUTTON);
 });
-
 const typeLocked = computed(() => isEditing.value || typeOptions.value.length === 1);
-
 // 类型被锁定的原因：编辑时不可改类型；页面下新增只能挂按钮
 const typeLockedTip = computed(() =>
   isEditing.value ? "类型创建后不可修改" : "页面下只能挂按钮权限",
 );
-
 const visibleSwitch = computed({
   get: () => formData.visible !== CommonStatus.DISABLED,
   set: (value) => {
     formData.visible = value ? CommonStatus.ENABLED : CommonStatus.DISABLED;
   },
 });
-
 const parentMenu = computed(() => findMenuById(parentMenuTree.value, formData.parentId));
-
 // 上级菜单选项：编辑时禁用自身及其下级，与当前类型不兼容的节点也禁用
 const parentOptionProps = computed(() => ({
   label: "label",
@@ -697,7 +652,6 @@ const parentOptionProps = computed(() => ({
       : target?.type === MenuTypeEnum.MENU;
   },
 }));
-
 // 新建时上级菜单可切换，可选类型随之变化：当前类型不再被允许时自动收敛
 watch(
   () => formData.parentId,
@@ -709,7 +663,6 @@ watch(
     handleTypeChange();
   },
 );
-
 // 勾选生成按钮时按同级已有按钮推导权限前缀，用户已填则不覆盖
 watch(
   () => formData.generateCrudButtons,
@@ -719,7 +672,6 @@ watch(
     permPrefixAuto.value = true;
   },
 );
-
 // 前缀是推导来的就跟随访问路径刷新，用户手改过则不再变动
 watch(
   () => formData.routePath,
@@ -729,7 +681,6 @@ watch(
     }
   },
 );
-
 // 上级路径逐级拼接，得到当前菜单的完整访问地址
 const parentPath = computed(() =>
   findMenuTrail(parentMenuTree.value, formData.parentId).reduce(
@@ -737,44 +688,32 @@ const parentPath = computed(() =>
     "",
   ),
 );
-
 const fullRoutePath = computed(() =>
   formData.routePath ? joinRoutePath(parentPath.value, formData.routePath) : "",
 );
-
 const derivedRouteName = computed(() =>
   fullRoutePath.value ? deriveRouteName(fullRoutePath.value) : "",
 );
-
 // 页面路径对应的文件位置，输入带 .vue 后缀也能正确展示
 const componentFilePath = computed(() =>
   formData.component ? `src/views/${normalizeViewPath(formData.component)}.vue` : "",
 );
-
 const previewText = computed(() => {
   const name = formData.name?.trim() || "未命名";
-
   if (isButton.value) {
-    return `挂在「${parentMenu.value?.name ?? ""}」下，权限标识 ${
-      formData.perm?.trim() || "待填写"
-    }`;
+    return `挂在「${parentMenu.value?.name ?? ""}」下，权限标识 ${formData.perm?.trim() || "待填写"}`;
   }
-
   const position = isTopLevel.value ? "顶级" : `「${parentMenu.value?.name ?? ""}」下`;
-
   if (isExternal.value) {
     const openMode = isEmbeddedExternal.value ? "在系统内嵌显示" : "点击后新窗口打开";
     return `侧边栏${position}打开外部地址，${openMode}`;
   }
-
   if (isCatalog.value) {
     return `侧边栏${position}新增分组「${name}」，本身不占用页面`;
   }
-
   const address = fullRoutePath.value ? `，访问地址 ${fullRoutePath.value}` : "";
   return `侧边栏${position}新增一项「${name}」${address}`;
 });
-
 /**
  * 校验路由路径
  */
@@ -785,7 +724,6 @@ const validateRoutePath = (_, value, callback) => {
   }
   callback();
 };
-
 /**
  * 校验组件路径
  */
@@ -794,12 +732,10 @@ const validateComponent = (_, value, callback) => {
     callback();
     return;
   }
-
   if (!value) {
     callback(new Error(componentManual.value ? "请输入页面路径" : "请选择页面"));
     return;
   }
-
   // 未改动的历史值跳过存在性校验，避免旧数据无法保存
   if (value !== originalComponent.value && !isViewComponent(value)) {
     callback(
@@ -807,10 +743,8 @@ const validateComponent = (_, value, callback) => {
     );
     return;
   }
-
   callback();
 };
-
 /**
  * 校验外链地址：支持外部网址与站内路径（/ 开头，新标签页打开站内页面）
  */
@@ -819,26 +753,21 @@ const validateExternalUrl = (_, value, callback) => {
     callback();
     return;
   }
-
   if (!value) {
     callback(new Error("请输入外链地址或站内路径"));
     return;
   }
-
   // 站内路径（如 /data-screen）由前端补全当前站点域名
   if (value.startsWith("/")) {
     callback();
     return;
   }
-
   if (!isValidURL(value)) {
     callback(new Error("请输入正确的外链地址，站内路径以 / 开头"));
     return;
   }
-
   callback();
 };
-
 /**
  * 校验权限标识
  */
@@ -849,7 +778,6 @@ const validatePerm = (_, value, callback) => {
   }
   callback();
 };
-
 const rules = {
   type: [{ required: true, message: "请选择菜单类型", trigger: "change" }],
   parentId: [{ required: true, message: "请选择上级菜单", trigger: "change" }],
@@ -860,7 +788,6 @@ const rules = {
   perm: [{ validator: validatePerm, trigger: "blur" }],
   scope: [{ required: true, message: "请选择菜单范围", trigger: "change" }],
 };
-
 /**
  * 拉取菜单列表数据（一次性返回全量树）
  */
@@ -878,22 +805,19 @@ async function fetchData() {
     if (sequence === listSequence) listLoading.value = false;
   }
 }
-
 /**
  * 按当前筛选条件重新查询
  */
 function handleQuery() {
   return fetchData();
 }
-
 /**
  * 重置搜索表单后重新查询
  */
 function handleResetQuery() {
-  queryFormRef.value?.resetFields();
+  searchFormRef.value?.resetFields();
   return fetchData();
 }
-
 /**
  * 展开/折叠全部菜单层级
  */
@@ -901,7 +825,6 @@ function toggleExpandAll() {
   expandAll.value = !expandAll.value;
   applyExpansion();
 }
-
 /**
  * 按当前开关应用展开状态，逐级下发到所有菜单节点
  */
@@ -912,15 +835,12 @@ function applyExpansion() {
   const walk = (rows) => {
     rows.forEach((row) => {
       if (!row.children?.length) return;
-
       tableRef.value?.toggleRowExpansion(row, expandAll.value);
       walk(row.children);
     });
   };
-
   walk(list.value);
 }
-
 /**
  * 菜单行的图标类名
  * 未配图标时兜底为默认菜单图标（侧边栏同样兜底）；按钮不进侧边栏，不兜底
@@ -931,7 +851,6 @@ function getMenuIconClass(row) {
   if (row.type === MenuTypeEnum.BUTTON) return "";
   return `i-svg:${row.icon || "menu"}`;
 }
-
 /**
  * 菜单的完整访问地址
  *
@@ -940,7 +859,6 @@ function getMenuIconClass(row) {
 function getMenuAccessPath(row) {
   return getMenuAccessPathOf(list.value, row);
 }
-
 /**
  * 菜单关联的页面路径
  *
@@ -950,14 +868,12 @@ function getMenuComponentPath(row) {
   if (row.type !== MenuTypeEnum.MENU) return "";
   return row.component ?? "";
 }
-
 /**
  * 按钮权限前缀，由同级模块名与当前访问路径拼成
  */
 function deriveButtonPermPrefix() {
   return [siblingPermModule.value, formData.routePath?.trim()].filter(Boolean).join(":");
 }
-
 /**
  * 替换表单数据，避免上一次编辑残留字段
  *
@@ -968,10 +884,8 @@ function assignFormData(data) {
     delete formData[key];
   });
   Object.assign(formData, { ...initialFormData, ...data, params: data.params ?? [] });
-
   // 历史数据或手动输入可能带 .vue 后缀、开头斜杠，统一规整后再回填
   if (formData.component) formData.component = normalizeViewPath(formData.component);
-
   componentManual.value = Boolean(formData.component) && !isViewComponent(formData.component);
   externalMode.value = formData.component === "iframe" ? "iframe" : "blank";
   originalComponent.value = formData.component;
@@ -979,16 +893,15 @@ function assignFormData(data) {
   clearAiFill();
   permPrefixAuto.value = false;
 }
-
 /**
  * 重置表单数据和验证状态
  */
 function resetForm() {
+  invalidateDialog();
   menuFormRef.value?.resetFields();
   menuFormRef.value?.clearValidate();
   assignFormData({ ...initialFormData });
 }
-
 /**
  * 打开新增/编辑抽屉
  *
@@ -996,39 +909,43 @@ function resetForm() {
  * @param menuId 编辑时的菜单 ID
  */
 async function openDialog(parentId, menuId) {
-  // 拉全量菜单：上级选项与排序推算都要用完整数据，避免被搜索条件过滤
-  const [allMenus, menuForm] = await Promise.all([
-    MenuAPI.getList({}),
-    menuId ? MenuAPI.getFormData(menuId) : Promise.resolve(null),
-  ]);
-  parentMenuTree.value = allMenus;
-
-  dialogState.visible = true;
-  if (menuForm) {
-    dialogState.title = "编辑菜单";
-    assignFormData(menuForm);
-    return;
+  if (saving.value) return;
+  const sequence = ++dialogSequence;
+  dialogLoading.value = true;
+  try {
+    // 拉全量菜单：上级选项与排序推算都要用完整数据，避免被搜索条件过滤
+    const [allMenus, menuForm] = await Promise.all([
+      MenuAPI.getList({}),
+      menuId ? MenuAPI.getFormData(menuId) : Promise.resolve(null),
+    ]);
+    if (sequence !== dialogSequence) return;
+    parentMenuTree.value = allMenus;
+    dialogState.visible = true;
+    if (menuForm) {
+      dialogState.title = "编辑菜单";
+      assignFormData(menuForm);
+      return;
+    }
+    dialogState.title = "新增菜单";
+    const nextParentId = parentId?.toString() ?? "0";
+    const parent = findMenuById(allMenus, nextParentId);
+    assignFormData({
+      ...initialFormData,
+      parentId: nextParentId,
+      sort: resolveNextSort(allMenus, nextParentId),
+      // 页面下只能新增按钮权限
+      type: parent?.type === MenuTypeEnum.MENU ? MenuTypeEnum.BUTTON : MenuTypeEnum.MENU,
+    });
+    siblingPermModule.value = resolveSiblingPermModule(allMenus, nextParentId);
+  } finally {
+    if (sequence === dialogSequence) dialogLoading.value = false;
   }
-
-  dialogState.title = "新增菜单";
-  const nextParentId = parentId?.toString() ?? "0";
-  const parent = findMenuById(allMenus, nextParentId);
-  assignFormData({
-    ...initialFormData,
-    parentId: nextParentId,
-    sort: resolveNextSort(allMenus, nextParentId),
-    // 页面下只能新增按钮权限
-    type: parent?.type === MenuTypeEnum.MENU ? MenuTypeEnum.BUTTON : MenuTypeEnum.MENU,
-  });
-  siblingPermModule.value = resolveSiblingPermModule(allMenus, nextParentId);
 }
-
 /**
  * 菜单类型切换：清空类型专属字段并补默认值
  */
 function handleTypeChange() {
   const type = formData.type;
-
   Object.assign(formData, {
     routeName: undefined,
     routePath: undefined,
@@ -1041,23 +958,15 @@ function handleTypeChange() {
     generateCrudButtons: false,
     buttonPermPrefix: undefined,
   });
-
   if (type === MenuTypeEnum.EXTERNAL) {
     externalMode.value = "blank";
     formData.component = "";
   }
-
   // 类型切换会清空权限标识等字段，AI 推断结果一并失效
   clearAiFill();
   permPrefixAuto.value = false;
-
   void nextTick(() => menuFormRef.value?.clearValidate());
 }
-
-/**
- * 外链打开方式
- */
-
 /**
  * 外链打开方式切换：内嵌外链需要路由承载
  */
@@ -1068,7 +977,6 @@ function handleExternalModeChange() {
   }
   void nextTick(() => menuFormRef.value?.clearValidate(["routePath", "component"]));
 }
-
 /**
  * 切换页面路径的录入方式
  */
@@ -1076,114 +984,37 @@ function toggleComponentManual() {
   componentManual.value = !componentManual.value;
   void nextTick(() => menuFormRef.value?.clearValidate("component"));
 }
-
 /**
- * 手动输入的页面路径失焦后统一格式：去掉开头的斜杠与 .vue 后缀
+ * 手动输入的目录路径补齐 index，确保切回列表时能匹配选项
  */
 function handleComponentBlur() {
   if (!formData.component) return;
   formData.component = normalizeViewPath(formData.component);
   void nextTick(() => menuFormRef.value?.clearValidate("component"));
 }
-
 /**
  * 切换缓存状态后刷新路由名称校验
  */
 function handleKeepAliveChange() {
   menuFormRef.value?.clearValidate("routeName");
 }
-
-/**
- * 按菜单类型清理无关字段
- */
-function normalizeMenuPayload() {
-  const payload = {
-    ...formData,
-    name: formData.name?.trim(),
-    routeName: formData.routeName?.trim() || undefined,
-    routePath: formData.routePath?.trim() || undefined,
-    component: formData.component ? normalizeViewPath(formData.component) : undefined,
-    externalUrl: formData.externalUrl?.trim() || undefined,
-    redirect: formData.redirect?.trim() || undefined,
-    params: formData.params?.filter((item) => item.key && item.value) ?? [],
-    // 后端按 前缀:动作 拼接，去掉末尾冒号避免出现 sys:user::list
-    buttonPermPrefix: formData.buttonPermPrefix?.trim().replace(/:+$/, "") || undefined,
-  };
-
-  if (isCatalog.value) {
-    payload.routeName = undefined;
-    payload.component = undefined;
-    payload.externalUrl = undefined;
-    payload.perm = undefined;
-    payload.keepAlive = undefined;
-    payload.params = [];
-  }
-
-  if (isPage.value) {
-    payload.externalUrl = undefined;
-    payload.redirect = undefined;
-    payload.perm = undefined;
-  }
-
-  if (isExternal.value) {
-    payload.perm = undefined;
-    payload.redirect = undefined;
-    payload.params = [];
-
-    if (!isEmbeddedExternal.value) {
-      // 新标签页：不需要路由名称、路径、缓存
-      payload.routeName = undefined;
-      payload.routePath = undefined;
-      payload.component = undefined;
-      payload.keepAlive = undefined;
-    }
-  }
-
-  if (isButton.value) {
-    payload.routeName = undefined;
-    payload.routePath = undefined;
-    payload.component = undefined;
-    payload.externalUrl = undefined;
-    payload.redirect = undefined;
-    payload.icon = undefined;
-    payload.keepAlive = undefined;
-    payload.params = [];
-  }
-
-  // 按钮权限仅页面类型可选，其他类型不带
-  if (!isPage.value) {
-    payload.generateCrudButtons = undefined;
-    payload.buttonPermPrefix = undefined;
-  }
-
-  // 路由名称用于程序内部定位页面，留空时按访问地址生成；关闭缓存时不下发
-  if (payload.keepAlive && isStatusEnabled(payload.keepAlive)) {
-    payload.routeName = payload.routeName || derivedRouteName.value;
-  } else {
-    payload.routeName = undefined;
-  }
-
-  return payload;
-}
-
 /**
  * 校验并提交菜单表单
  */
 async function handleSubmit() {
   if (saving.value) return;
-  const valid = await menuFormRef.value?.validate().catch(() => false);
-  if (!valid) return;
-
-  const menuId = formData.id;
-  const selfMenu = findMenuById(parentMenuTree.value, menuId);
-  if (isMenuInSubtree(selfMenu, formData.parentId)) {
-    ElMessage.error("上级菜单不能是自身或其下级");
-    return;
-  }
-
-  const payload = normalizeMenuPayload();
+  const sequence = dialogSequence;
   saving.value = true;
   try {
+    const valid = await menuFormRef.value?.validate().catch(() => false);
+    if (!valid || sequence !== dialogSequence) return;
+    const menuId = formData.id;
+    const selfMenu = findMenuById(parentMenuTree.value, menuId);
+    if (isMenuInSubtree(selfMenu, formData.parentId)) {
+      ElMessage.error("上级菜单不能是自身或其下级");
+      return;
+    }
+    const payload = buildMenuPayload(formData, derivedRouteName.value);
     if (menuId) {
       await MenuAPI.update(menuId, payload);
       ElMessage.success("修改成功");
@@ -1191,13 +1022,12 @@ async function handleSubmit() {
       await MenuAPI.create(payload);
       ElMessage.success("新增成功");
     }
-    closeDialog();
+    if (sequence === dialogSequence) closeDialog();
     await Promise.all([fetchData(), refreshUserRoutes()]);
   } finally {
     saving.value = false;
   }
 }
-
 /**
  * 删除菜单
  *
@@ -1207,10 +1037,8 @@ async function handleDelete(menuId) {
   if (deletingId.value !== null) return;
   const menu = findMenuById(list.value, menuId);
   if (!menu) return;
-
   const childCount = countMenus(menu.children ?? []);
   const childTip = childCount ? `，其下 ${childCount} 个子菜单会一并删除` : "";
-
   try {
     await ElMessageBox.confirm(`确认删除「${menu.name}」${childTip}？`, "删除确认", {
       confirmButtonText: "确定",
@@ -1220,7 +1048,6 @@ async function handleDelete(menuId) {
   } catch {
     return;
   }
-
   deletingId.value = menuId;
   try {
     await MenuAPI.deleteById(menuId);
@@ -1230,7 +1057,6 @@ async function handleDelete(menuId) {
     deletingId.value = null;
   }
 }
-
 /**
  * 菜单变更后重建动态路由，让侧边栏与页面立即生效
  */
@@ -1241,15 +1067,12 @@ async function refreshUserRoutes() {
     // 重建失败不阻塞当前操作，刷新页面后会重新拉取
   }
 }
-
 /**
- * 关闭弹窗并重置表单
+ * 表单在弹窗 close 事件中统一重置
  */
 function closeDialog() {
   dialogState.visible = false;
-  resetForm();
 }
-
 onMounted(() => {
   void fetchData();
 });

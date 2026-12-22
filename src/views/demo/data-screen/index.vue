@@ -21,21 +21,14 @@
 </template>
 
 <script setup>
-import DataScreenHeader from "./components/data-screen-header.vue";
-
 import "./assets/styles/index.scss";
-
 defineOptions({ name: "DataScreen" });
-
 // 设计稿宽度
 const DESIGN_WIDTH = 1920;
-
 // 设计稿高度
 const DESIGN_HEIGHT = 1080;
-
 // 元素与 resize 回调的映射，卸载时按引用移除监听
 const resizeHandlers = new WeakMap();
-
 /**
  * 按视口与设计稿的较小比例缩放，并平移回视口中心
  */
@@ -43,7 +36,6 @@ function applyScale(el) {
   const scale = Math.min(window.innerWidth / DESIGN_WIDTH, window.innerHeight / DESIGN_HEIGHT);
   el.style.transform = `scale(${scale}) translate(-50%, -50%)`;
 }
-
 // 大屏适配指令：元素固定为设计稿尺寸后等比缩放，版式不随窗口比例变形
 const vFitScreen = {
   mounted(el) {
@@ -57,7 +49,6 @@ const vFitScreen = {
       transformOrigin: "top left",
       transition: "all 0.3s",
     });
-
     const resize = () => applyScale(el);
     resizeHandlers.set(el, resize);
     applyScale(el);

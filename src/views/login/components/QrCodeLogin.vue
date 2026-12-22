@@ -42,33 +42,23 @@
 </template>
 
 <script setup>
-import { ArrowLeft, CircleClose, Loading, User } from "@element-plus/icons-vue";
 import QRCode from "qrcode";
 import AuthAPI from "@/api/auth";
 import { useUserStore } from "@/stores";
 import router from "@/router";
 import { useRoute } from "vue-router";
 import { onBeforeUnmount, onMounted, ref } from "vue";
-
-// 界面状态机：loading(生成中) → waiting(待扫码) → scanned(已扫码待确认)
-// → done(已登录) / expired(过期或已使用) / canceled(APP 取消)
-
 // 切换登录方式
 const emit = defineEmits(["switch"]);
-
 const userStore = useUserStore();
 const route = useRoute();
-
 const canvasRef = ref();
 const state = ref("loading");
 const nickname = ref("");
 const avatar = ref("");
-
 let ticket = "";
 let pollTimer = null;
-
 const QR_POLL_INTERVAL = 2000;
-
 /**
  * 申请票据并渲染二维码，开始轮询
  */
@@ -87,7 +77,6 @@ async function start() {
     state.value = "expired";
   }
 }
-
 /**
  * 把票据渲染成二维码
  */
@@ -95,15 +84,15 @@ async function renderQrCode(payload) {
   if (!canvasRef.value) return;
   await QRCode.toCanvas(canvasRef.value, payload, { width: 220, margin: 1 });
 }
-
 /**
  * 开始轮询扫码状态
  */
 function startPolling() {
   stopPolling();
-  pollTimer = setTimeout(pollOnce, QR_POLL_INTERVAL);
+  pollTimer = setTimeout(() => {
+    void pollOnce();
+  }, QR_POLL_INTERVAL);
 }
-
 /**
  * 停止轮询扫码状态
  */
@@ -113,7 +102,6 @@ function stopPolling() {
     pollTimer = null;
   }
 }
-
 /**
  * 查询一次扫码结果
  */
@@ -126,7 +114,6 @@ async function pollOnce() {
     startPolling();
   }
 }
-
 /**
  * 根据后端返回状态推进界面与下一步动作
  */
@@ -143,7 +130,7 @@ function handleStatus(res) {
       startPolling();
       break;
     case "CONFIRMED":
-      doLogin();
+      void doLogin();
       break;
     case "CANCELED":
       state.value = "canceled";
@@ -155,7 +142,6 @@ function handleStatus(res) {
       break;
   }
 }
-
 /**
  * 扫码成功后完成登录
  */
@@ -171,7 +157,6 @@ async function doLogin() {
     state.value = "expired";
   }
 }
-
 onMounted(start);
 onBeforeUnmount(stopPolling);
 </script>
@@ -182,15 +167,15 @@ onBeforeUnmount(stopPolling);
 
   &__title {
     margin: 0 0 4px;
-    font-size: 34px;
-    font-weight: 750;
+    font-size: 28px;
+    font-weight: 650;
     color: var(--el-text-color-primary);
   }
 
   &__desc {
     margin: 8px 0 24px;
     font-size: 14px;
-    color: var(--el-text-color-placeholder);
+    color: var(--el-text-color-regular);
   }
 
   &__board {
@@ -222,7 +207,7 @@ onBeforeUnmount(stopPolling);
     padding: 16px;
     font-size: 13px;
     color: var(--el-text-color-regular);
-    background: rgb(255 255 255 / 90%);
+    background: color-mix(in srgb, var(--el-bg-color) 92%, transparent);
     backdrop-filter: blur(2px);
 
     &--info {
@@ -238,7 +223,7 @@ onBeforeUnmount(stopPolling);
 
   &__mask-hint {
     font-size: 12px;
-    color: var(--el-text-color-placeholder);
+    color: var(--el-text-color-regular);
   }
 
   &__footer {

@@ -1,41 +1,35 @@
 <template>
-  <el-card ref="tableWrapperRef" class="page-content" shadow="never">
-    <div class="dict-item-panel__toolbar">
-      <div class="dict-item-panel__toolbar-group">
-        <el-input
-          v-model="params.keywords"
-          class="dict-item-panel__keyword"
-          placeholder="字典标签/字典值"
-          clearable
-          @keyup.enter="handleQuery"
-        />
-        <el-button type="primary" @click="handleQuery">搜索</el-button>
-        <el-button @click="handleResetQuery">重置</el-button>
-      </div>
-      <div class="dict-item-panel__toolbar-group">
-        <el-button v-hasPerm="['sys:dict-item:create']" type="primary" @click="handleCreateClick()">
-          新增
-        </el-button>
-        <el-button
-          v-hasPerm="['sys:dict-item:delete']"
-          type="danger"
-          :disabled="!hasSelection"
-          @click="handleDelete()"
-        >
-          删除
-        </el-button>
-        <el-tooltip content="刷新" placement="top">
-          <el-button class="page-icon-btn" @click="fetchData">
-            <el-icon><Refresh /></el-icon>
-          </el-button>
-        </el-tooltip>
-        <el-tooltip content="全屏" placement="top">
-          <el-button class="page-icon-btn" @click="toggleFullscreen">
-            <el-icon><FullScreen /></el-icon>
-          </el-button>
-        </el-tooltip>
-      </div>
-    </div>
+  <SearchForm :model="params" @search="handleQuery" @reset="handleResetQuery">
+    <el-form-item prop="keywords">
+      <el-input
+        v-model="params.keywords"
+        :prefix-icon="Search"
+        placeholder="字典标签或字典值"
+        aria-label="搜索字典标签或字典值"
+        clearable
+      />
+    </el-form-item>
+  </SearchForm>
+  <el-card ref="tableWrapperRef" class="page-content page-content--flush" shadow="never">
+    <TableToolbar :loading="loading" @refresh="fetchData" @toggle-fullscreen="toggleFullscreen">
+      <el-button
+        v-if="hasSelection"
+        v-hasPerm="['sys:dict-item:delete']"
+        type="danger"
+        plain
+        @click="handleDelete()"
+      >
+        批量删除 ({{ selectedIds.length }})
+      </el-button>
+      <el-button
+        v-hasPerm="['sys:dict-item:create']"
+        :icon="Plus"
+        type="primary"
+        @click="handleCreate()"
+      >
+        新增字典项
+      </el-button>
+    </TableToolbar>
 
     <div class="page-table-wrapper">
       <el-table
@@ -78,7 +72,7 @@
               type="primary"
               link
               size="small"
-              @click.stop="handleEditClick(scope.row)"
+              @click.stop="handleEdit(scope.row)"
             >
               编辑
             </el-button>
@@ -96,12 +90,12 @@
       </el-table>
     </div>
 
-    <pagination
+    <Pagination
       v-if="total > 0"
-      v-model:total="total"
-      v-model:page="params.pageNum"
-      v-model:limit="params.pageSize"
-      @pagination="fetchData"
+      v-model:current-page="params.pageNum"
+      v-model:page-size="params.pageSize"
+      :total="total"
+      @change="fetchData"
     />
   </el-card>
 
@@ -162,27 +156,22 @@
 
     <template #footer>
       <div class="dialog-footer">
-        <el-button type="primary" @click="handleSubmit">确 定</el-button>
-        <el-button @click="closeDialog">取 消</el-button>
+        <el-button type="primary" :loading="isSaving" @click="handleSubmit">确定</el-button>
+        <el-button @click="closeDialog">取消</el-button>
       </div>
     </template>
   </el-dialog>
 </template>
 
 <script setup>
-import { ElMessage, ElMessageBox } from "element-plus";
-import { FullScreen, QuestionFilled, Refresh } from "@element-plus/icons-vue";
-
 import DictAPI from "@/api/system/dict";
 import { usePageTable, useTableSelection } from "@/composables";
 import { CommonStatus } from "@/enums";
-import { useDictStoreHook } from "@/stores/dict";
-
+import { useDictStore } from "@/stores/dict";
 defineOptions({
   name: "DictItemPanel",
   inheritAttrs: false,
 });
-
 // 字典项面板
 const props = defineProps({
   /** 当前字典编码 */
@@ -191,17 +180,12 @@ const props = defineProps({
     required: true,
   },
 });
-
-const dictStore = useDictStoreHook();
-
+const dictStore = useDictStore();
 const tableWrapperRef = ref(null);
 const { toggle: toggleFullscreen } = useFullscreen(tableWrapperRef);
-
 const dictItemFormRef = ref();
-
 // 标签类型可选项
 const tagTypeOptions = ["primary", "success", "info", "warning", "danger"];
-
 const { loading, list, total, params, fetchData, handleQuery, handleResetQuery } = usePageTable({
   initialParams: {
     pageNum: 1,
@@ -211,28 +195,22 @@ const { loading, list, total, params, fetchData, handleQuery, handleResetQuery }
   },
   request: (query) => DictAPI.getDictItemPage(props.dictCode, query),
 });
-
 const { selectedIds, hasSelection, handleSelectionChange } = useTableSelection();
-
 const dialogState = reactive({
   title: "",
   visible: false,
 });
-
 const initialFormData = {
   dictCode: props.dictCode,
   sort: 1,
   status: CommonStatus.ENABLED,
   tagType: "",
 };
-
 const formData = reactive({ ...initialFormData });
-
 const rules = {
   value: [{ required: true, message: "请输入字典值", trigger: "blur" }],
   label: [{ required: true, message: "请输入字典标签", trigger: "blur" }],
 };
-
 /**
  * 重置表单数据和验证状态
  */
@@ -244,14 +222,12 @@ function resetForm() {
   });
   Object.assign(formData, initialFormData);
 }
-
 /**
  * 打开表单弹窗
  */
 function openDialog() {
   dialogState.visible = true;
 }
-
 /**
  * 关闭表单弹窗并清理临时状态
  */
@@ -259,22 +235,20 @@ function closeDialog() {
   dialogState.visible = false;
   resetForm();
 }
-
 /**
  * 打开新增字典项弹窗
  */
-function handleCreateClick() {
+function handleCreate() {
   resetForm();
   dialogState.title = "新增字典项";
   openDialog();
 }
-
 /**
  * 打开编辑字典项弹窗并回填数据
  *
  * @param row 当前字典项行
  */
-async function handleEditClick(row) {
+async function handleEdit(row) {
   if (!row.id) return;
   resetForm();
   dialogState.title = "编辑字典值";
@@ -282,29 +256,24 @@ async function handleEditClick(row) {
   Object.assign(formData, data);
   openDialog();
 }
-
 /**
  * 字典项变更后立即清除本地缓存，不等待实时消息返回
  */
 function invalidateDictCache() {
   dictStore.invalidateDict(props.dictCode);
 }
-
+const isSaving = ref(false);
 /**
  * 校验并提交字典项表单
  */
 async function handleSubmit() {
-  const valid = await dictItemFormRef.value?.validate().then(
-    () => true,
-    () => false,
-  );
-  if (!valid) return;
-
-  formData.dictCode = props.dictCode;
-  const id = formData.id;
-
-  loading.value = true;
+  if (isSaving.value) return;
+  isSaving.value = true;
   try {
+    const valid = await dictItemFormRef.value?.validate().catch(() => false);
+    if (!valid) return;
+    formData.dictCode = props.dictCode;
+    const id = formData.id;
     if (id) {
       await DictAPI.updateDictItem(props.dictCode, id, formData);
       ElMessage.success("修改成功");
@@ -314,12 +283,11 @@ async function handleSubmit() {
     }
     closeDialog();
     invalidateDictCache();
-    handleQuery();
+    void handleQuery();
   } finally {
-    loading.value = false;
+    isSaving.value = false;
   }
 }
-
 /**
  * 删除单个或批量字典项
  *
@@ -331,7 +299,6 @@ async function handleDelete(id) {
     ElMessage.warning("请勾选删除项");
     return;
   }
-
   try {
     await ElMessageBox.confirm("确认删除已选中的数据项?", "警告", {
       confirmButtonText: "确定",
@@ -342,43 +309,22 @@ async function handleDelete(id) {
     ElMessage.info("已取消删除");
     return;
   }
-
   loading.value = true;
   try {
     await DictAPI.deleteDictItems(props.dictCode, itemIds);
     ElMessage.success("删除成功");
     invalidateDictCache();
-    handleResetQuery();
+    void handleResetQuery();
   } finally {
     loading.value = false;
   }
 }
-
 onMounted(() => {
-  handleQuery();
+  void handleQuery();
 });
 </script>
 
 <style lang="scss" scoped>
-.dict-item-panel__toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-
-.dict-item-panel__toolbar-group {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.dict-item-panel__keyword {
-  width: 224px;
-}
-
 .dict-item-panel__label {
   display: flex;
   align-items: center;

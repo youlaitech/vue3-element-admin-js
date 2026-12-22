@@ -83,10 +83,16 @@
 
 <table align="center">
   <tr>
-    <td><img alt="APP Preview 1" width="200" src="./public/images/preview/app-01.png"></td>
-    <td><img alt="APP Preview 2" width="200" src="./public/images/preview/app-02.png"></td>
-    <td><img alt="APP Preview 3" width="200" src="./public/images/preview/app-03.png"></td>
-    <td><img alt="APP Preview 4" width="200" src="./public/images/preview/app-04.png"></td>
+    <td><img alt="Mobile dashboard" width="200" src="./public/images/preview/app-01.png"></td>
+    <td><img alt="Sign in" width="200" src="./public/images/preview/app-03.png"></td>
+    <td><img alt="Workspace" width="200" src="./public/images/preview/app-02.png"></td>
+    <td><img alt="Profile" width="200" src="./public/images/preview/app-04.png"></td>
+  </tr>
+  <tr>
+    <td><img alt="Dashboard in dark mode" width="200" src="./public/images/preview/app-07.png"></td>
+    <td><img alt="Login page in dark mode" width="200" src="./public/images/preview/app-08.png"></td>
+    <td><img alt="User management" width="200" src="./public/images/preview/app-05.png"></td>
+    <td><img alt="Theme settings" width="200" src="./public/images/preview/app-06.png"></td>
   </tr>
 </table>
 

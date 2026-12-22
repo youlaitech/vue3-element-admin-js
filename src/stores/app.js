@@ -1,10 +1,9 @@
 import zhCn from "element-plus/es/locale/lang/zh-cn";
 import en from "element-plus/es/locale/lang/en";
-import { store } from "@/stores";
+import { store } from "@/stores/pinia";
 import { DeviceEnum, SidebarStatus } from "@/enums";
 import { STORAGE_KEYS } from "@/constants";
 import { defaults } from "@/settings";
-
 export const useAppStore = defineStore("app", () => {
   // 当前设备类型
   const device = useStorage(STORAGE_KEYS.DEVICE, DeviceEnum.DESKTOP);
@@ -104,7 +103,6 @@ export const useAppStore = defineStore("app", () => {
     activeTopMenuPath,
   };
 });
-
 /**
  * 在组件外拿 app store 实例
  */

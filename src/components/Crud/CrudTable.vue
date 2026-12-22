@@ -130,7 +130,12 @@
             </template>
             <template v-else-if="col.cellType === 'url'">
               <template v-if="col.prop">
-                <el-link type="primary" :href="scope.row[col.prop]" target="_blank">
+                <el-link
+                  type="primary"
+                  :href="scope.row[col.prop]"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   {{ scope.row[col.prop] }}
                 </el-link>
               </template>
@@ -327,7 +332,7 @@
       </template>
     </el-dialog>
     <el-dialog
-      v-model="importModalVisible"
+      v-model="importDialogVisible"
       :close-on-click-modal="!importing"
       :close-on-press-escape="!importing"
       :show-close="!importing"
@@ -335,7 +340,7 @@
       title="导入数据"
       width="600px"
       class="crud-table-dialog"
-      @close="handleCloseImportModal"
+      @close="closeImportDialog"
     >
       <el-alert v-if="importError" :title="importError" type="error" :closable="false" />
       <el-scrollbar max-height="60vh">
@@ -390,7 +395,7 @@
           >
             确定
           </el-button>
-          <el-button :disabled="importing" @click="handleCloseImportModal">取消</el-button>
+          <el-button :disabled="importing" @click="closeImportDialog">取消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -398,10 +403,7 @@
 </template>
 
 <script setup>
-import { hasPerm } from "@/utils/permission";
-import { resolveEpIcon } from "@/utils/ep-icons";
 import {
-  ArrowDown,
   Delete,
   Download,
   Edit,
@@ -410,29 +412,19 @@ import {
   Refresh,
   Search,
   Upload,
-  UploadFilled,
   View,
 } from "@element-plus/icons-vue";
-import { useDateFormat } from "@vueuse/core";
+import { hasPerm } from "@/utils/permission";
 import { genFileId } from "element-plus";
 import { reactive, ref, computed } from "vue";
 import { cloneDeep } from "lodash-es";
 import { downloadFile } from "@/utils/download";
-import { parseWorksheetRows, readImportSummary } from "./utils/workbook";
+import { readWorkbookRows, readImportSummary, downloadWorkbook } from "./utils/workbook";
 import { buildSort } from "./utils/sort";
-
 const props = defineProps({
-  tableConfig: {
-    type: Object,
-    required: true,
-  },
-  /** 由组合页面统一首次查询时关闭，默认自动加载 */
-  autoLoad: {
-    type: Boolean,
-    default: true,
-  },
+  tableConfig: { type: Object, required: true },
+  autoLoad: { type: Boolean },
 });
-
 const emit = defineEmits([
   "create",
   "toggle-search",
@@ -440,7 +432,6 @@ const emit = defineEmits([
   "filter-change",
   "row-action",
 ]);
-
 const config = computed(() => props.tableConfig);
 const builtInActions = {
   create: { label: "新增", buttonProps: { icon: Plus, type: "success" }, permission: "create" },
@@ -453,10 +444,8 @@ const builtInActions = {
   view: { label: "查看", buttonProps: { icon: View, type: "primary" }, permission: "update" },
   edit: { label: "编辑", buttonProps: { icon: Edit, type: "primary" }, permission: "update" },
 };
-
 const rowKey = props.tableConfig.rowKey ?? "id";
 const permissionPrefix = computed(() => props.tableConfig.permissionPrefix);
-
 /**
  * 有前缀时补全相对权限，完整权限原样保留
  */
@@ -465,14 +454,12 @@ function resolvePermission(permission) {
     value.includes(":") || !permissionPrefix.value ? value : `${permissionPrefix.value}:${value}`;
   return Array.isArray(permission) ? permission.map(resolve) : resolve(permission);
 }
-
 /**
  * 未配置前缀时，单元格编辑不附加内置权限
  */
 function hasActionPermission(action) {
   return !permissionPrefix.value || hasPerm(resolvePermission(action));
 }
-
 /**
  * 将业务配置合并到内置按钮默认值
  */
@@ -501,14 +488,12 @@ function resolveActions(actions, buttonProps = {}) {
     };
   });
 }
-
 /**
  * 取得当前行和勾选记录，供按钮条件及回调使用
  */
 function getActionContext(row) {
   return { row, selectedRows: selectedRows.value, selectedKeys: selectedKeys.value };
 }
-
 /**
  * 同时检查权限和业务显示条件
  */
@@ -518,21 +503,18 @@ function isActionVisible(button, row) {
     ? button.visible(getActionContext(row))
     : button.visible;
 }
-
 /**
  * 工具栏和各行分别记录动作执行状态
  */
 function getActionKey(button, row) {
   return JSON.stringify([row ? row[rowKey] : null, button.key]);
 }
-
 /**
  * 判断动作是否正在执行
  */
 function isActionPending(button, row) {
   return pendingActions.has(getActionKey(button, row));
 }
-
 /**
  * 业务配置不能启用正在执行或尚不满足条件的按钮
  */
@@ -549,7 +531,6 @@ function isActionDisabled(button, row) {
     (button.key === "export" && (!canExport.value || exporting.value))
   );
 }
-
 /**
  * 提供按钮插槽的显示状态和执行方法
  */
@@ -563,7 +544,6 @@ function getActionState(button, row) {
     run: () => runAction(button, row),
   };
 }
-
 /**
  * 筛选当前行可见动作
  */
@@ -572,7 +552,6 @@ function getRowActions(column, row) {
     .filter((action) => isActionVisible(action, row))
     .map((action) => getActionState(action, row));
 }
-
 /**
  * 操作列默认直接显示的数量，0 表示全部显示
  */
@@ -580,7 +559,6 @@ function getActionLimit(column) {
   const limit = column.maxVisibleActions;
   return typeof limit === "number" && Number.isInteger(limit) && limit >= 0 ? limit : 2;
 }
-
 /**
  * 按配置拆分行操作，超出直接显示上限的动作折叠到更多
  */
@@ -590,7 +568,6 @@ function getRowActionGroups(column, row) {
   if (limit === 0 || actions.length <= limit) return { inline: actions, overflow: [] };
   return { inline: actions.slice(0, limit), overflow: actions.slice(limit) };
 }
-
 /**
  * 执行前检查条件，并等待自定义操作完成
  */
@@ -611,17 +588,14 @@ async function runAction(button, row) {
     pendingActions.delete(key);
   }
 }
-
 const leftToolbarButtons = computed(() => {
   if (!config.value.toolbarActions || config.value.toolbarActions.length === 0) return [];
   return resolveActions(config.value.toolbarActions, {});
 });
-
 const rightToolbarButtons = computed(() => {
   if (!config.value.tableTools || config.value.tableTools.length === 0) return [];
   return resolveActions(config.value.tableTools, { circle: true });
 });
-
 const columns = ref(
   props.tableConfig.columns.map((source) => {
     const col = { ...source };
@@ -666,7 +640,6 @@ const pageData = ref([]);
 const confirmedRows = new Map();
 const pendingCells = reactive(new Set());
 const defaultColumnVisibility = columns.value.map((col) => col.show);
-
 /**
  * 只向 Element Plus 传递列属性，保留自有元数据供渲染和请求使用
  */
@@ -715,9 +688,7 @@ const paginationKeys = props.tableConfig.paginationKeys ?? {
   page: "pageNum",
   size: "pageSize",
 };
-
 const elementTableRef = ref();
-
 const selectedRows = ref([]);
 const selectedKeys = ref([]);
 /**
@@ -727,7 +698,6 @@ function handleSelectionChange(selection) {
   selectedRows.value = selection;
   selectedKeys.value = selection.map(getRowKey);
 }
-
 /**
  * 列显隐只修改当前实例，恢复时使用声明初值
  */
@@ -736,7 +706,6 @@ function restoreColumns() {
     col.show = defaultColumnVisibility[index];
   });
 }
-
 /**
  * 同步清理选中行、主键及界面状态
  */
@@ -745,21 +714,18 @@ function clearSelection() {
   selectedKeys.value = [];
   elementTableRef.value?.clearSelection();
 }
-
 /**
  * 读取当前勾选的记录
  */
 function getSelection() {
   return selectedRows.value;
 }
-
 /**
  * 沿用已提交的条件查询，可选择回到第一页
  */
 function refresh(resetPage = false) {
   return loadData(appliedQuery, resetPage);
 }
-
 /**
  * 删除指定行或勾选记录，成功后刷新列表
  */
@@ -783,7 +749,6 @@ async function handleDelete(id, permission) {
   // 删除已成功，刷新失败可单独重试
   await refresh().catch(() => undefined);
 }
-
 const fields = [];
 columns.value.forEach((item) => {
   if (item.prop !== undefined && item.cellType !== "actions") {
@@ -812,7 +777,6 @@ const exportRules = {
   fields: [{ required: true, message: "请选择字段" }],
   scope: [{ required: true, message: "请选择数据来源" }],
 };
-
 /**
  * 打开浏览器导出表单
  */
@@ -837,25 +801,16 @@ async function handleExport() {
     exporting.value = false;
   }
 }
-
 /**
  * 关闭并重置导出表单
  */
 function closeExportDialog() {
   exportDialogVisible.value = false;
   exportFormRef.value?.resetFields();
-  nextTick(() => {
+  void nextTick(() => {
     exportFormRef.value?.clearValidate();
   });
 }
-/**
- * 按需加载 ExcelJS 并创建工作簿
- */
-async function createWorkbook() {
-  const ExcelJS = await import("exceljs");
-  return new ExcelJS.Workbook();
-}
-
 /**
  * 按所选字段和数据范围生成 Excel 文件
  */
@@ -877,16 +832,11 @@ async function exportRows() {
     if (!action) throw new Error("未配置全量导出接口");
     rows = await action(query);
   }
-  const workbook = await createWorkbook();
-  const worksheet = workbook.addWorksheet(sheetName);
-  worksheet.columns = exportColumns;
-  worksheet.addRows(rows);
-  saveXlsx(await workbook.xlsx.writeBuffer(), fileName);
+  await downloadWorkbook(fileName, sheetName, exportColumns, rows);
 }
-
 const isFileImport = ref(false);
 const uploadRef = ref();
-const importModalVisible = ref(false);
+const importDialogVisible = ref(false);
 const importing = ref(false);
 const importError = ref("");
 const importFormRef = ref();
@@ -896,13 +846,12 @@ const importFormData = reactive({
 const importFormRules = {
   files: [{ required: true, message: "请选择文件" }],
 };
-
 /**
  * 打开导入表单，区分文件上传与浏览器解析
  */
-function handleOpenImportModal(isFile = false) {
+function openImportDialog(isFile = false) {
   importError.value = "";
-  importModalVisible.value = true;
+  importDialogVisible.value = true;
   isFileImport.value = isFile;
 }
 /**
@@ -923,7 +872,6 @@ async function handleDownloadTemplate() {
   else if (typeof template === "function") downloadFile(await template());
   else ElMessage.error("未配置导入模板");
 }
-
 /**
  * 校验后导入文件，成功后刷新列表
  */
@@ -948,7 +896,7 @@ async function handleImportSubmit() {
       return;
     }
     ElMessage.success("导入成功");
-    handleCloseImportModal();
+    closeImportDialog();
     await refresh(true).catch(() => undefined);
   } catch (error) {
     importError.value = error instanceof Error ? error.message : "导入失败，请重试";
@@ -956,14 +904,13 @@ async function handleImportSubmit() {
     importing.value = false;
   }
 }
-
 /**
  * 关闭并重置导入表单
  */
-function handleCloseImportModal() {
-  importModalVisible.value = false;
+function closeImportDialog() {
+  importDialogVisible.value = false;
   importFormRef.value?.resetFields();
-  nextTick(() => {
+  void nextTick(() => {
     importFormRef.value?.clearValidate();
   });
 }
@@ -985,13 +932,7 @@ async function importRows() {
   if (!action) throw new Error("未配置数据导入接口");
   const file = importFormData.files[0]?.raw;
   if (!file) throw new Error("请选择导入文件");
-  const workbook = await createWorkbook();
-  await workbook.xlsx.load(await file.arrayBuffer());
-  const worksheet = workbook.getWorksheet(1);
-  if (!worksheet) throw new Error("工作簿没有工作表");
-  const rows = parseWorksheetRows(worksheet);
-  if (!rows.length) throw new Error("未解析到数据");
-  return action(rows);
+  return action(await readWorkbookRows(file));
 }
 /**
  * 执行内置工具，或发出自定义工具栏事件
@@ -1013,7 +954,7 @@ async function handleToolbar(key) {
     case "import":
       if (config.value.importFile && config.value.importRows && !config.value.importMode)
         throw new Error("同时配置两种导入回调时，请指定 importMode");
-      handleOpenImportModal(
+      openImportDialog(
         config.value.importMode ? config.value.importMode === "file" : !!config.value.importFile,
       );
       break;
@@ -1029,7 +970,6 @@ async function handleToolbar(key) {
       break;
   }
 }
-
 /**
  * 保存单元格修改，失败时回滚未刷新的记录
  */
@@ -1056,7 +996,6 @@ async function handleModify(field, value, row) {
     pendingCells.delete(key);
   }
 }
-
 /**
  * 读取字符串或数字主键，缺失时抛错
  */
@@ -1065,7 +1004,6 @@ function getRowKey(row) {
   if (typeof value === "string" || typeof value === "number") return value;
   throw new Error("列表记录缺少有效主键：" + rowKey);
 }
-
 /**
  * 配置保存接口且有更新权限时允许编辑，保存中禁用
  */
@@ -1076,7 +1014,6 @@ function isCellDisabled(row, field) {
     pendingCells.has(JSON.stringify([getRowKey(row), field]))
   );
 }
-
 /**
  * 切换每页条数并回到第一页
  */
@@ -1091,7 +1028,6 @@ function handleCurrentChange(value) {
   pagination.currentPage = value;
   void refresh().catch(() => undefined);
 }
-
 let filterParams = {};
 /**
  * 转换表头筛选值；清空的列从累计条件中删除，再通知页面应用筛选
@@ -1110,14 +1046,12 @@ function handleFilterChange(newFilters) {
   }
   emit("filter-change", { ...filterParams });
 }
-
 /**
  * 读取已转换的表头筛选条件
  */
 function getFilters() {
   return filterParams;
 }
-
 let appliedQuery = {};
 let lastSuccessfulQuery;
 let pageSequence = 0;
@@ -1127,7 +1061,6 @@ const canExport = computed(
 onScopeDispose(() => {
   pageSequence += 1;
 });
-
 /**
  * 仅最新响应回填列表，成功查询同时记录导出所用条件
  */
@@ -1178,7 +1111,6 @@ async function loadData(query = appliedQuery, resetPage = false) {
     if (sequence === pageSequence) loading.value = false;
   }
 }
-
 /**
  * 读取上次成功查询的条件，去除分页参数
  */
@@ -1189,7 +1121,6 @@ function getExportQuery() {
   Reflect.deleteProperty(params, paginationKeys.size);
   return params;
 }
-
 /**
  * 服务端导出期间禁止重复请求
  */
@@ -1205,7 +1136,6 @@ async function exportFile() {
     exporting.value = false;
   }
 }
-
 /**
  * 应用远程排序；本地排序保留 Element Plus 原有行为
  */
@@ -1215,7 +1145,6 @@ async function handleSortChange(state) {
   sort.value = buildSort(state, column?.sortField ?? state.prop);
   await refresh(true).catch(() => undefined);
 }
-
 /**
  * 清除表头筛选和内部条件，不发起查询
  */
@@ -1223,16 +1152,7 @@ function clearFilters() {
   filterParams = {};
   elementTableRef.value?.clearFilter();
 }
-
 if (props.autoLoad !== false) void loadData().catch(() => undefined);
-
-/**
- * 将工作簿保存为 .xlsx 文件
- */
-function saveXlsx(fileData, fileName) {
-  downloadFile({ data: fileData }, fileName.endsWith(".xlsx") ? fileName : fileName + ".xlsx");
-}
-
 defineExpose({
   loadData,
   exportFile,
@@ -1268,6 +1188,7 @@ defineExpose({
 
   @media (min-width: 768px) {
     display: flex;
+    flex-direction: column;
     overflow: auto;
   }
 

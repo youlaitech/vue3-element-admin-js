@@ -1,5 +1,4 @@
 import UserAPI from "@/api/system/user";
-
 const selectConfig = {
   pk: "id",
   width: "70%",
@@ -67,7 +66,7 @@ const selectConfig = {
     {
       type: "date-picker",
       label: "创建时间",
-      prop: "createAt",
+      prop: "createTime",
       attrs: {
         type: "daterange",
         "range-separator": "~",
@@ -80,19 +79,18 @@ const selectConfig = {
       },
     },
   ],
-  /**
-   * 列表数据查询（时间区间字段拆分为起止时间）
-   */
-  indexAction(params) {
-    if ("createAt" in params) {
-      const createAt = params.createAt;
-      if (createAt?.length > 1) {
-        params.startTime = createAt[0];
-        params.endTime = createAt[1];
-      }
-      delete params.createAt;
-    }
-    return UserAPI.getPage(params);
+  indexAction({ pageNum, pageSize, keywords, deptId, status, createTime }) {
+    return UserAPI.getPage({
+      pageNum,
+      pageSize,
+      keywords: typeof keywords === "string" ? keywords.trim() : undefined,
+      deptId: deptId == null || deptId === "" ? undefined : String(deptId),
+      status: typeof status === "number" ? status : undefined,
+      createTime:
+        Array.isArray(createTime) && createTime.length === 2
+          ? [String(createTime[0]), String(createTime[1])]
+          : undefined,
+    });
   },
   tableColumns: [
     { type: "selection", width: 50, align: "center" },
@@ -119,5 +117,4 @@ const selectConfig = {
     { label: "创建时间", align: "center", prop: "createTime", width: 180 },
   ],
 };
-
 export default selectConfig;

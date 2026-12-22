@@ -1,3 +1,4 @@
+import { downloadFile } from "@/utils/download";
 /**
  * 识别项目的 ExcelResult；无返回值的导入接口不需要适配
  */
@@ -23,7 +24,6 @@ export function readImportSummary(result) {
     messages: Array.isArray(messages) ? messages.filter((value) => typeof value === "string") : [],
   };
 }
-
 /**
  * 表头按列号映射，保留中间空列；重复表头和有数据的无标题列明确报错
  */
@@ -49,4 +49,28 @@ export function parseWorksheetRows(worksheet) {
     if (Object.keys(data).length) rows.push(data);
   });
   return rows;
+}
+/** 仅在用户实际导入或导出时加载 ExcelJS。 */
+async function createWorkbook() {
+  const { Workbook } = await import("exceljs");
+  return new Workbook();
+}
+/** 按工作表顺序取首张表，删除过工作表的文件可能没有编号为 1 的表。 */
+export async function readWorkbookRows(file) {
+  const workbook = await createWorkbook();
+  await workbook.xlsx.load(await file.arrayBuffer());
+  const worksheet = workbook.worksheets[0];
+  if (!worksheet) throw new Error("工作簿没有工作表");
+  const rows = parseWorksheetRows(worksheet);
+  if (!rows.length) throw new Error("未解析到数据");
+  return rows;
+}
+/** 按传入的列顺序生成单工作表文件。 */
+export async function downloadWorkbook(fileName, sheetName, columns, rows) {
+  const workbook = await createWorkbook();
+  const worksheet = workbook.addWorksheet(sheetName);
+  worksheet.columns = columns;
+  worksheet.addRows(rows);
+  const data = await workbook.xlsx.writeBuffer();
+  downloadFile({ data }, /\.xlsx$/i.test(fileName) ? fileName : fileName + ".xlsx");
 }

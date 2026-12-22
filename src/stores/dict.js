@@ -1,31 +1,26 @@
-import { store } from "@/stores";
+import { store } from "@/stores/pinia";
 import DictAPI from "@/api/system/dict";
 import { STORAGE_KEYS } from "@/constants";
-
 /**
  * 管理字典缓存、失效标记和在途查询
  */
 export const useDictStore = defineStore("dict", () => {
   // 字典数据缓存
   const dictCache = useStorage(STORAGE_KEYS.DICT_CACHE, {});
-
   const pendingRequests = new Map();
   // 编码版本隔离局部失效；缓存版本隔离退出登录等整批清理
   const dictVersions = new Map();
   const dictChangeCallbacks = new Set();
   let cacheVersion = 0;
-
   /**
    * 按需加载字典，同一编码只保留一个在途请求
    */
   const loadDictItems = async (dictCode) => {
     if (dictCache.value[dictCode]) return;
-
     let request = pendingRequests.get(dictCode);
     if (!request) {
       const requestCacheVersion = cacheVersion;
       const requestDictVersion = dictVersions.get(dictCode) ?? 0;
-
       request = (async () => {
         let version = requestDictVersion;
         while (requestCacheVersion === cacheVersion) {
@@ -46,14 +41,12 @@ export const useDictStore = defineStore("dict", () => {
     }
     await request;
   };
-
   /**
    * 读取已缓存的字典项，未加载时返回空数组
    */
   const getDictItems = (dictCode) => {
     return dictCache.value[dictCode] || [];
   };
-
   /**
    * 清空缓存并使旧请求失效；不取消已发出的 HTTP 请求
    */
@@ -63,7 +56,6 @@ export const useDictStore = defineStore("dict", () => {
     dictVersions.clear();
     dictCache.value = {};
   };
-
   /**
    * 使指定字典失效，并通知正在展示该字典的页面
    */
@@ -83,14 +75,12 @@ export const useDictStore = defineStore("dict", () => {
       }
     }
   };
-
   /**
    * 重新加载已使用的字典
    */
   const refreshCachedDicts = () => {
     new Set([...Object.keys(dictCache.value), ...pendingRequests.keys()]).forEach(invalidateDict);
   };
-
   /**
    * 订阅字典变更，并返回取消订阅函数
    */
@@ -100,7 +90,6 @@ export const useDictStore = defineStore("dict", () => {
       dictChangeCallbacks.delete(callback);
     };
   };
-
   return {
     loadDictItems,
     getDictItems,
@@ -110,7 +99,6 @@ export const useDictStore = defineStore("dict", () => {
     onDictChange,
   };
 });
-
 /**
  * 在组件外拿 dict store 实例
  */

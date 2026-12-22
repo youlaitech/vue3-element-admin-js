@@ -5,7 +5,7 @@
       class="layout-sidebar"
       :class="{ 'is-collapsed': !isSidebarOpen }"
     >
-      <div :class="{ 'has-logo': showLogo }" class="layout-sidebar__inner">
+      <div class="layout-sidebar__inner">
         <LayoutLogo v-if="showLogo" :collapse="!isSidebarOpen" />
         <el-scrollbar>
           <LayoutSidebar :data="routes" base-path="" />
@@ -30,8 +30,6 @@
 <script setup>
 import { useLayout } from "../composables/useLayout";
 import { useAppStore } from "@/stores";
-import BaseLayout from "../BaseLayout.vue";
-
 const { showTagsView, showLogo, isSidebarOpen, routes } = useLayout();
 const appStore = useAppStore();
 </script>
@@ -55,15 +53,20 @@ const appStore = useAppStore();
 
   &__inner {
     position: relative;
+    display: flex;
+    flex-direction: column;
     height: 100%;
     background-color: var(--menu-background);
     border-right: 1px solid var(--card-border);
     transition: width 0.28s;
 
-    &.has-logo {
-      .el-scrollbar {
-        height: calc(100vh - $navbar-height);
-      }
+    .layout-logo {
+      flex-shrink: 0;
+    }
+
+    .el-scrollbar {
+      flex: 1;
+      min-height: 0;
     }
 
     :deep(.el-menu) {

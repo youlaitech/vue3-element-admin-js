@@ -376,6 +376,8 @@ const dictItemList = {
   ],
 };
 // 字典项映射表数据（按 id 取单条，供编辑回显）
-const dictItemMap = Object.values(dictItemList)
-  .flat()
-  .reduce((map, item) => ({ ...map, [item.id]: item }), {});
+const dictItemMap = Object.fromEntries(
+  Object.values(dictItemList)
+    .flat()
+    .map((item) => [item.id, item]),
+);

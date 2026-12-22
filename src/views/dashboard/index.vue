@@ -1,7 +1,7 @@
 <template>
   <div class="dash">
-    <section class="dash-header">
-      <div class="dash-card dash-header__card">
+    <section class="dash-card dash-header">
+      <div class="dash-header__card">
         <div class="dash-header__start">
           <div class="dash-avatar">
             <img v-if="userStore.userInfo.avatar" :src="userStore.userInfo.avatar" alt="" />
@@ -16,6 +16,7 @@
           <a
             href="https://github.com/youlaitech/vue3-element-admin"
             target="_blank"
+            rel="noopener noreferrer"
             title="GitHub"
             class="dash-quick-link"
           >
@@ -25,6 +26,7 @@
           <a
             href="https://gitee.com/youlaiorg/vue3-element-admin"
             target="_blank"
+            rel="noopener noreferrer"
             title="Gitee"
             class="dash-quick-link"
           >
@@ -34,6 +36,7 @@
           <a
             href="https://gitcode.com/youlai/vue3-element-admin"
             target="_blank"
+            rel="noopener noreferrer"
             title="GitCode"
             class="dash-quick-link"
           >
@@ -43,6 +46,7 @@
           <a
             href="https://juejin.cn/post/7228990409909108793"
             target="_blank"
+            rel="noopener noreferrer"
             title="文档"
             class="dash-quick-link"
           >
@@ -52,6 +56,7 @@
           <a
             href="https://www.bilibili.com/video/BV1eFUuYyEFj"
             target="_blank"
+            rel="noopener noreferrer"
             title="视频"
             class="dash-quick-link"
           >
@@ -60,9 +65,6 @@
           </a>
         </div>
       </div>
-    </section>
-
-    <section class="dash-stats">
       <div class="dash-stat-grid">
         <div class="dash-stat-card">
           <div class="dash-stat-card__icon">
@@ -164,7 +166,9 @@
       <div class="dash-card dash-chart__overview">
         <div class="dash-card__head">
           <h3 class="dash-card__title">待办概览</h3>
-          <el-tag type="primary" size="small" effect="plain">5 项待处理</el-tag>
+          <el-tag type="primary" size="small" effect="plain">
+            {{ pendingTodos.length }} 项待处理
+          </el-tag>
         </div>
         <div class="dash-card__body dash-overview-card">
           <div class="dash-overview-summary">
@@ -201,7 +205,7 @@
       <div class="dash-card">
         <div class="dash-card__head">
           <h3 class="dash-card__title">待办事项</h3>
-          <span class="dash-card__count">5 项</span>
+          <span class="dash-card__count">{{ todoItems.length }} 项</span>
         </div>
         <div class="dash-card__body">
           <div
@@ -244,7 +248,6 @@
 
 <script setup>
 defineOptions({ name: "Dashboard", inheritAttrs: false });
-
 import { dayjs } from "element-plus";
 import { ref } from "vue";
 import AnalyticsAPI from "@/api/analytics";
@@ -252,23 +255,10 @@ import { useUserStore } from "@/stores/user";
 import { useSettingsStore } from "@/stores/settings";
 import { formatGrowthRate } from "@/utils";
 import { useTransition } from "@vueuse/core";
-import {
-  User,
-  Avatar,
-  Monitor,
-  ArrowUpBold,
-  ArrowDownBold,
-  Clock,
-  CircleCheck,
-  Document,
-  VideoPlay,
-} from "@element-plus/icons-vue";
 import { useOnlineUserCount } from "./composables/useOnlineUserCount";
-
 const userStore = useUserStore();
 const settingsStore = useSettingsStore();
 const { onlineUserCount, isConnected, presence } = useOnlineUserCount();
-
 const hours = new Date().getHours();
 const greetings = computed(() => {
   const n = userStore.userInfo.nickname;
@@ -278,13 +268,11 @@ const greetings = computed(() => {
   if (hours >= 18 && hours < 24) return `晚上好，${n}`;
   return `夜深了，${n}`;
 });
-
 const currentDateStr = computed(() => {
   const d = new Date();
   const w = ["日", "一", "二", "三", "四", "五", "六"];
   return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 星期${w[d.getDay()]}`;
 });
-
 const todoItems = [
   {
     id: 1,
@@ -322,7 +310,6 @@ const todoItems = [
     done: true,
   },
 ];
-
 const activities = [
   { id: 1, content: "管理员 admin 登录系统", time: "3分钟前" },
   { id: 2, content: "新增用户李四，角色为普通用户", time: "25分钟前" },
@@ -331,20 +318,16 @@ const activities = [
   { id: 5, content: "角色权限批量修改：运营组新增导出权限", time: "昨天 16:42" },
   { id: 6, content: "SSL 证书已自动续期", time: "昨天 09:15" },
 ];
-
-const todoOverviewItems = [
-  { label: "审批", value: "2", percent: 40 },
-  { label: "审核", value: "1", percent: 20 },
-  { label: "通知", value: "1", percent: 20 },
-  { label: "工单", value: "1", percent: 20 },
-];
-
+const pendingTodos = todoItems.filter((item) => !item.done);
+const todoOverviewItems = [...new Set(pendingTodos.map((item) => item.tag))].map((label) => {
+  const value = pendingTodos.filter((item) => item.tag === label).length;
+  return { label, value, percent: (value / pendingTodos.length) * 100 };
+});
 const todoSummaryItems = [
   { label: "今日新增", value: "3" },
   { label: "即将超时", value: "1" },
   { label: "今日完成", value: "1" },
 ];
-
 const visitSummary = ref({
   todayUv: 0,
   yesterdayUv: 0,
@@ -355,7 +338,6 @@ const visitSummary = ref({
   uvGrowthRate: null,
   pvGrowthRate: null,
 });
-
 const uvGrowthText = computed(() => {
   const r = visitSummary.value.uvGrowthRate;
   return r == null ? "--" : formatGrowthRate(r);
@@ -366,12 +348,8 @@ const pvGrowthText = computed(() => {
 });
 const uvIsUp = computed(() => (visitSummary.value.uvGrowthRate ?? 0) > 0);
 const pvIsUp = computed(() => (visitSummary.value.pvGrowthRate ?? 0) > 0);
-
-/**
- * 千分位格式化，空值显示占位符
- */
+/** 千分位格式化，空值显示占位符 */
 const fmt = (n) => (n == null ? "--" : n.toLocaleString("en-US"));
-
 const userSummary = ref(null);
 function fetchUserSummary() {
   AnalyticsAPI.getUserSummary()
@@ -382,7 +360,6 @@ function fetchUserSummary() {
       userSummary.value = null;
     });
 }
-
 const tUv = useTransition(
   computed(() => visitSummary.value.todayUv),
   {
@@ -399,7 +376,6 @@ const tPv = useTransition(
 );
 const displayTransitionUvCount = computed(() => Math.round(Number(tUv.value)));
 const displayTransitionPvCount = computed(() => Math.round(Number(tPv.value)));
-
 const visitTrendDateRange = ref(7);
 const visitTrendRangeOptions = [
   { label: "近7天", value: 7 },
@@ -407,22 +383,18 @@ const visitTrendRangeOptions = [
 ];
 const visitTrendData = ref();
 const visitTrendChartOptions = ref({});
-
 /**
  * 读取 CSS 变量，取不到时用兜底值
  */
 function getCssVar(name, fallback) {
   if (typeof window === "undefined") return fallback;
-
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 }
-
 /**
  * 给颜色加上透明度
  */
 function colorWithAlpha(color, alpha) {
   const value = color.trim();
-
   if (value.startsWith("#")) {
     const hex =
       value.length === 4
@@ -432,35 +404,30 @@ function colorWithAlpha(color, alpha) {
     const r = (rgb >> 16) & 255;
     const g = (rgb >> 8) & 255;
     const b = rgb & 255;
-
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
   }
-
   const parts = value.match(/\d+(\.\d+)?/g);
   if (parts && parts.length >= 3) {
     return `rgba(${parts[0]}, ${parts[1]}, ${parts[2]}, ${alpha})`;
   }
-
   return value;
 }
-
 /**
  * 拉取访问概览数据
  */
 function fetchVisitSummary() {
-  AnalyticsAPI.getVisitSummary().then((d) => {
+  void AnalyticsAPI.getVisitSummary().then((d) => {
     visitSummary.value = d;
   });
 }
-
 /**
  * 拉取访问趋势数据
  */
-function fetchVisitTrendData() {
+function fetchVisitTrend() {
   const s = dayjs()
     .subtract(visitTrendDateRange.value - 1, "day")
     .toDate();
-  AnalyticsAPI.getVisitTrend({
+  void AnalyticsAPI.getVisitTrend({
     startDate: dayjs(s).format("YYYY-MM-DD"),
     endDate: dayjs(new Date()).format("YYYY-MM-DD"),
   }).then((d) => {
@@ -468,21 +435,20 @@ function fetchVisitTrendData() {
     updateVisitTrendChartOptions(d);
   });
 }
-
 /**
  * 更新访问趋势图表配置
  */
 function updateVisitTrendChartOptions(d) {
+  const dates = d.points.map((point) => point.date);
+  const pvList = d.points.map((point) => point.pv);
+  const uvList = d.points.map((point) => point.uv);
   const primary = getCssVar("--chart-1", "#165dff");
   const second = getCssVar("--chart-2", "#14c9c9");
   const textSecondary = getCssVar("--el-text-color-secondary", "#909399");
   const borderLighter = getCssVar("--el-border-color-lighter", "#ebeef5");
   const gridLine = colorWithAlpha(borderLighter, 0.72);
-  const dates = d.points.map((point) => point.date);
-  const pvList = d.points.map((point) => point.pv);
-  const uvList = d.points.map((point) => point.uv);
-
   visitTrendChartOptions.value = {
+    textStyle: { fontFamily: getCssVar("--font-family-base", "sans-serif") },
     tooltip: {
       trigger: "axis",
       borderWidth: 0,
@@ -503,7 +469,7 @@ function updateVisitTrendChartOptions(d) {
       data: dates,
       axisTick: { show: false },
       axisLine: { lineStyle: { color: colorWithAlpha(borderLighter, 0.82) } },
-      axisLabel: { fontSize: 11, color: textSecondary },
+      axisLabel: { fontSize: 12, color: textSecondary },
       splitLine: { show: false },
     },
     yAxis: {
@@ -511,7 +477,7 @@ function updateVisitTrendChartOptions(d) {
       axisLine: { show: false },
       axisTick: { show: false },
       splitLine: { lineStyle: { type: "dashed", color: gridLine, width: 1 } },
-      axisLabel: { fontSize: 11, color: textSecondary },
+      axisLabel: { fontSize: 12, color: textSecondary },
     },
     series: [
       {
@@ -522,7 +488,7 @@ function updateVisitTrendChartOptions(d) {
         symbol: "circle",
         symbolSize: 5,
         showSymbol: false,
-        lineStyle: { color: primary, width: 2.2 },
+        lineStyle: { color: primary, width: 2 },
         itemStyle: { color: primary },
         areaStyle: {
           opacity: 1,
@@ -533,8 +499,8 @@ function updateVisitTrendChartOptions(d) {
             x2: 0,
             y2: 1,
             colorStops: [
-              { offset: 0, color: colorWithAlpha(primary, 0.18) },
-              { offset: 0.52, color: colorWithAlpha(primary, 0.08) },
+              { offset: 0, color: colorWithAlpha(primary, 0.12) },
+              { offset: 0.52, color: colorWithAlpha(primary, 0.05) },
               { offset: 1, color: colorWithAlpha(primary, 0.01) },
             ],
           },
@@ -548,36 +514,21 @@ function updateVisitTrendChartOptions(d) {
         symbol: "circle",
         symbolSize: 5,
         showSymbol: false,
-        lineStyle: { color: colorWithAlpha(second, 0.9), width: 1.8, opacity: 0.86 },
+        lineStyle: { color: second, width: 1.6 },
         itemStyle: { color: second },
-        areaStyle: {
-          color: {
-            type: "linear",
-            x: 0,
-            y: 0,
-            x2: 0,
-            y2: 1,
-            colorStops: [
-              { offset: 0, color: colorWithAlpha(second, 0.08) },
-              { offset: 1, color: colorWithAlpha(second, 0) },
-            ],
-          },
-        },
       },
     ],
   };
 }
-
 watch(
   () => visitTrendDateRange.value,
-  () => fetchVisitTrendData(),
+  () => fetchVisitTrend(),
   { immediate: true },
 );
 watch(
   () => [settingsStore.resolvedTheme, settingsStore.themeColors],
   () => {
     if (!visitTrendData.value) return;
-
     requestAnimationFrame(() => {
       if (visitTrendData.value) updateVisitTrendChartOptions(visitTrendData.value);
     });
@@ -592,7 +543,7 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 // Tokens
-$gap: 16px;
+$gap: var(--page-gap);
 $pad: var(--page-padding);
 %card {
   overflow: hidden;
@@ -609,45 +560,12 @@ $pad: var(--page-padding);
   gap: $gap;
   padding: $pad;
   background: var(--page-bg);
-
-  // 入场节奏：区块与统计卡依次浮现
-  > section {
-    animation: dash-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-
-    &:nth-child(2) {
-      animation-delay: 0.06s;
-    }
-
-    &:nth-child(3) {
-      animation-delay: 0.12s;
-    }
-
-    &:nth-child(4) {
-      animation-delay: 0.18s;
-    }
-  }
-}
-
-@keyframes dash-rise {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dash > section {
-    animation: none;
-  }
 }
 
 // Header
 .dash-header {
+  --dashboard-inset: 24px;
+
   &__card {
     position: relative;
     display: flex;
@@ -655,41 +573,7 @@ $pad: var(--page-padding);
     gap: 18px;
     align-items: center;
     justify-content: space-between;
-    min-height: 96px;
-    padding: 24px 28px;
-    background:
-      radial-gradient(
-        560px 220px at 88% -60%,
-        color-mix(in srgb, var(--el-color-primary) 12%, transparent),
-        transparent 70%
-      ),
-      radial-gradient(
-        420px 180px at 4% 140%,
-        color-mix(in srgb, var(--chart-2) 10%, transparent),
-        transparent 72%
-      ),
-      var(--content-bg);
-
-    // 细网格纹理：向右上晕染处淡出
-    &::before {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      content: "";
-      background-image:
-        linear-gradient(
-          to right,
-          color-mix(in srgb, var(--el-color-primary) 7%, transparent) 1px,
-          transparent 1px
-        ),
-        linear-gradient(
-          to bottom,
-          color-mix(in srgb, var(--el-color-primary) 7%, transparent) 1px,
-          transparent 1px
-        );
-      background-size: 28px 28px;
-      mask-image: radial-gradient(420px 160px at 85% 0%, #000 0%, transparent 75%);
-    }
+    padding: 20px var(--dashboard-inset);
   }
 
   &__start {
@@ -709,7 +593,7 @@ $pad: var(--page-padding);
 
   &__greeting {
     margin: 0;
-    font-size: 24px;
+    font-size: 22px;
     font-weight: 600;
     line-height: 1.3;
     color: var(--el-text-color-primary);
@@ -742,7 +626,7 @@ $pad: var(--page-padding);
   overflow: hidden;
   color: var(--el-color-primary);
   background: color-mix(in srgb, var(--el-color-primary) 14%, var(--content-bg));
-  border: 1px solid color-mix(in srgb, var(--el-color-primary) 18%, transparent);
+
   border-radius: 50%;
 
   img {
@@ -759,18 +643,18 @@ $pad: var(--page-padding);
   align-items: center;
   justify-content: center;
   height: 32px;
-  padding: 0 14px;
-  font-size: 12px;
+  padding: 0 9px;
+  font-size: 13px;
   color: var(--el-text-color-secondary);
   text-decoration: none;
+  cursor: pointer;
   background: transparent;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
   transition:
     color 0.15s,
     background-color 0.15s,
-    border-color 0.15s,
-    transform 0.15s;
+    border-color 0.15s;
 
   .el-icon,
   [class^="i-svg:"] {
@@ -784,35 +668,49 @@ $pad: var(--page-padding);
     color: var(--el-color-primary);
     background: color-mix(in srgb, var(--el-color-primary) 6%, transparent);
     border-color: color-mix(in srgb, var(--el-color-primary) 35%, transparent);
-    transform: translateY(-1px);
   }
 }
 
 // Stat cards：图标 + 指标 + 状态，单行结构
+.dash-stat-grid,
+.dash-overview-card {
+  font-variant-numeric: tabular-nums;
+}
+
 .dash-stat-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: $gap;
+  padding: 18px 0;
+  margin: 0 var(--dashboard-inset);
+  border-top: 1px solid var(--border-color);
 }
 
 .dash-stat-card {
   display: flex;
   gap: 12px;
   align-items: center;
-  min-height: 76px;
-  padding: 16px 18px;
-  @extend %card;
+  padding: 0 clamp(14px, 2vw, 36px);
+
+  &:first-child {
+    padding-left: 0;
+  }
+  &:last-child {
+    padding-right: 0;
+  }
+  & + & {
+    border-left: 1px solid var(--border-color);
+  }
 
   &__icon {
     display: flex;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
     color: var(--el-color-primary);
     background: color-mix(in srgb, var(--el-color-primary) 9%, var(--content-bg));
-    border-radius: 8px;
+    border-radius: var(--radius-control);
   }
 
   &__body {
@@ -823,7 +721,7 @@ $pad: var(--page-padding);
   }
 
   &__label {
-    margin-bottom: 2px;
+    margin-bottom: 5px;
     overflow: hidden;
     text-overflow: ellipsis;
     font-size: 13px;
@@ -834,9 +732,8 @@ $pad: var(--page-padding);
   &__num {
     font-size: 24px;
     font-weight: 600;
-    font-variant-numeric: tabular-nums;
     line-height: 1.15;
-    color: var(--el-text-color-regular);
+    color: var(--el-text-color-primary);
   }
 
   &__badge {
@@ -879,9 +776,8 @@ $pad: var(--page-padding);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 52px;
-    padding: 14px 20px;
-    border-bottom: 1px solid var(--card-border);
+    min-height: 48px;
+    padding: 14px 20px 2px;
   }
 
   &__title {
@@ -897,10 +793,10 @@ $pad: var(--page-padding);
   }
 
   &__body {
-    padding: 18px 20px 20px;
+    padding: 10px 20px 18px;
 
     &--chart {
-      padding: 14px 20px 16px;
+      padding: 8px 20px 14px;
     }
 
     &--scroll {
@@ -911,14 +807,10 @@ $pad: var(--page-padding);
   }
 }
 
-.dash-header__card {
-  flex-direction: row;
-}
-
 // Chart & bottom grids
 .dash-chart {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(280px, 1fr);
+  grid-template-columns: minmax(0, 3fr) minmax(320px, 1fr);
   gap: $gap;
 }
 
@@ -976,7 +868,7 @@ $pad: var(--page-padding);
   }
 
   &__track {
-    height: 5px;
+    height: 4px;
     overflow: hidden;
     background: color-mix(in srgb, var(--el-color-primary) 10%, var(--el-fill-color-light));
     border-radius: 999px;
@@ -986,7 +878,7 @@ $pad: var(--page-padding);
     display: block;
     width: var(--overview-percent);
     height: 100%;
-    background: linear-gradient(90deg, var(--el-color-primary), var(--el-color-primary-light-3));
+    background: var(--el-color-primary);
     border-radius: inherit;
   }
 }
@@ -995,7 +887,6 @@ $pad: var(--page-padding);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0;
-  border-top: 1px solid var(--border-color);
   border-bottom: 1px solid var(--border-color);
 
   &__item {
@@ -1164,6 +1055,16 @@ $pad: var(--page-padding);
 @media (max-width: 1200px) {
   .dash-stat-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 20px;
+  }
+
+  .dash-stat-card:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .dash-stat-card:nth-child(even) {
+    padding-right: 0;
   }
   .dash-header__card {
     flex-direction: column;
@@ -1191,8 +1092,24 @@ $pad: var(--page-padding);
     padding: 12px;
   }
 
-  .dash-stat-grid {
-    grid-template-columns: 1fr;
+  .dash-header {
+    --dashboard-inset: 16px;
+  }
+
+  .dash-stat-card {
+    flex-wrap: wrap;
+    gap: 4px;
+
+    &__icon {
+      display: none;
+    }
+    &__body {
+      flex-basis: 100%;
+    }
+  }
+
+  .dash-header__card {
+    padding: 16px;
   }
 }
 </style>
